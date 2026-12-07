@@ -22,8 +22,8 @@
 只需要 Python 3（标准库即可）和现代浏览器，无 npm、无构建步骤。
 
 ```bash
-git clone https://github.com/Pr0m11se/dictation-archive.git
-cd dictation-archive
+git clone https://github.com/Pr0m11se/Word-passer.git
+cd Word-passer
 ./start.sh
 ```
 
@@ -150,7 +150,7 @@ python3 server.py --port 8787 --host 0.0.0.0
 ## 项目结构
 
 ```text
-dictation-archive/
+Word-passer/
 ├── index.html   # 前端应用：HTML + CSS + JavaScript
 ├── server.py    # 本地静态服务器 + 有道释义代理缓存
 ├── start.sh     # 启动脚本
