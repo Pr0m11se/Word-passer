@@ -2555,6 +2555,314 @@
       .rack-item { padding-right: 38px; }
     }
 
+    /* ---------- home dashboard / activity / archive sorting ---------- */
+
+    .home-dashboard {
+      display: grid;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+      align-items: start;
+      gap: 16px;
+      margin: 4px 0 30px;
+    }
+    .checkin-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        radial-gradient(440px 230px at 0% 0%, var(--accent-soft), transparent 66%),
+        var(--panel);
+      box-shadow: var(--shadow-sm);
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .checkin-card::after {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(138, 95, 40, .1), transparent 66%);
+      pointer-events: none;
+    }
+    .checkin-copy { position: relative; z-index: 1; min-width: 0; }
+    .checkin-copy .eyebrow { margin-bottom: 5px; }
+    .checkin-copy h2 { margin: 0; font-family: var(--serif); font-size: 1.55rem; font-weight: 600; }
+    .checkin-streak {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .checkin-streak b {
+      color: var(--accent);
+      font-family: var(--serif);
+      font-size: 1.42rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .checkin-divider { margin: 0 2px; color: var(--line-strong); }
+    .checkin-quote { max-width: none; margin-top: 8px; }
+    .checkin-quote p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: .9rem;
+      font-style: italic;
+      line-height: 1.65;
+    }
+    .checkin-quote-source { display: block; margin-top: 3px; color: var(--muted); font-size: .66rem; }
+    .checkin-action {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 7px 12px;
+      width: 100%;
+    }
+    .checkin-hint { color: var(--muted); font-size: .62rem; line-height: 1.5; text-align: right; }
+    .checkin-tier {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .58rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+    .checkin-tier.is-acg { background: var(--bg-soft); color: var(--gold); }
+    .checkin-card.is-checked { border-color: var(--accent); }
+    .checkin-card.is-checked .checkin-copy h2 { color: var(--accent); }
+    .checkin-card.is-checked #checkinBtn {
+      border-color: transparent;
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: none;
+      opacity: 1;
+    }
+    .checkin-card.is-celebrating { animation: checkinCelebrate .75s cubic-bezier(.2, .8, .3, 1); }
+    @media (pointer: coarse) {
+      .card-grip { display: none; }
+      .archive-card { cursor: default; }
+    }
+    @keyframes checkinCelebrate {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.006) translateY(-2px); }
+      58% { transform: scale(.998); }
+      100% { transform: scale(1); }
+    }
+
+    .activity-panel {
+      --activity-size: 12px;
+      --activity-gap: 2px;
+      --activity-month-height: 18px;
+      overflow: hidden;
+      padding: 20px 24px 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+    .activity-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .activity-head .eyebrow { margin-bottom: 4px; }
+    .activity-head h2 { margin: 0; font-family: var(--serif); font-size: 1.42rem; font-weight: 600; }
+    .activity-summary { margin: 4px 0 0; color: var(--muted); font-size: .74rem; }
+    .activity-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-bottom: 2px;
+      color: var(--muted);
+      font-size: .62rem;
+      white-space: nowrap;
+    }
+    .activity-legend-cell {
+      width: var(--activity-size);
+      height: var(--activity-size);
+      border-radius: 3px;
+      background: var(--line);
+      opacity: .35;
+    }
+    .activity-legend-cell.level-1,
+    .activity-cell.level-1 { background: var(--accent); opacity: .28; }
+    .activity-legend-cell.level-2,
+    .activity-cell.level-2 { background: var(--accent); opacity: .43; }
+    .activity-legend-cell.level-3,
+    .activity-cell.level-3 { background: var(--accent); opacity: .63; }
+    .activity-legend-cell.level-4,
+    .activity-cell.level-4 { background: var(--accent); opacity: .92; }
+    .activity-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 14px 0 6px;
+      scrollbar-width: thin;
+    }
+    .activity-scroll::-webkit-scrollbar { height: 6px; }
+    .activity-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--line); }
+    .activity-chart { display: flex; align-items: flex-start; gap: 8px; width: max-content; min-width: 100%; }
+    .activity-weekdays {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-rows: repeat(7, var(--activity-size));
+      gap: var(--activity-gap);
+      padding-top: var(--activity-month-height);
+      color: var(--muted);
+      font-size: .55rem;
+      line-height: var(--activity-size);
+      text-align: right;
+    }
+    .activity-main { min-width: 0; }
+    .activity-months {
+      display: grid;
+      grid-auto-flow: row;
+      column-gap: var(--activity-gap);
+      height: var(--activity-month-height);
+      color: var(--muted);
+      font-size: .56rem;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .activity-months span { grid-row: 1; overflow: visible; white-space: nowrap; }
+    .activity-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: var(--activity-size);
+      grid-template-rows: repeat(7, var(--activity-size));
+      gap: var(--activity-gap);
+    }
+    .activity-cell {
+      width: var(--activity-size);
+      height: var(--activity-size);
+      border-radius: 3px;
+      background: var(--line);
+      opacity: .35;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .activity-cell.is-future { background: transparent; opacity: 0; }
+    .activity-cell.is-today { outline: 1px solid var(--accent); outline-offset: 1px; }
+    .activity-cell:hover { position: relative; z-index: 2; transform: scale(1.35); opacity: 1; }
+    .activity-note { margin: 10px 0 0; color: var(--muted); font-size: .64rem; line-height: 1.6; }
+
+    .archive-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 0 0 16px; }
+    .archive-toolbar .section-head { flex: 1; min-width: 0; align-items: flex-end; margin: 0; }
+    .archive-toolbar .section-head span { text-align: right; }
+    .archive-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      width: min(340px, 100%);
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .archive-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .archive-search svg { width: 17px; height: 17px; flex: 0 0 auto; }
+    .archive-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: .78rem;
+      outline: none;
+    }
+    .archive-search input::placeholder { color: var(--muted); opacity: .65; }
+
+    .archive-card { cursor: grab; user-select: none; }
+    .archive-card .card-tools button,
+    .archive-card .btn,
+    .archive-card a { cursor: pointer; }
+    .card-index { display: flex; align-items: center; }
+    .card-grip {
+      display: inline-block;
+      margin-right: 6px;
+      color: var(--muted);
+      font-size: .82rem;
+      letter-spacing: -.12em;
+      opacity: .5;
+      transition: color .18s ease, opacity .18s ease;
+    }
+    .archive-card:hover .card-grip { color: var(--accent); opacity: 1; }
+    .archive-grid.is-filtered .card-grip { display: none; }
+    .archive-grid.is-filtered .archive-card { cursor: default; }
+    .archive-card.is-dragging {
+      position: fixed;
+      z-index: 80;
+      margin: 0;
+      border-color: var(--accent);
+      pointer-events: none;
+      cursor: grabbing;
+      will-change: transform, box-shadow;
+      box-shadow: 0 34px 70px rgba(32, 42, 35, .26), 0 12px 24px rgba(32, 42, 35, .18);
+      transition: box-shadow .2s ease;
+    }
+    .archive-placeholder {
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--bg-soft);
+      pointer-events: none;
+      animation: placeholderPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes placeholderPulse {
+      0%, 100% { opacity: .42; }
+      50% { opacity: .72; }
+    }
+    body.archive-dragging { cursor: grabbing; user-select: none; }
+    body.archive-dragging * { cursor: grabbing !important; }
+    .card-match { display: flex; align-items: center; gap: 5px; margin: 6px 0 0; color: var(--gold); font-size: .7rem; }
+    .card-match b { color: var(--ink-soft); font-weight: 600; }
+
+    @media (min-width: 1400px) {
+      .activity-panel { --activity-size: 13px; }
+    }
+    @media (max-width: 1260px) {
+      .home-dashboard { grid-template-columns: 1fr; }
+      .checkin-card { align-items: center; flex-direction: row; gap: 24px; }
+      .checkin-action { align-items: flex-end; flex-direction: column; justify-content: flex-start; width: auto; }
+      .checkin-hint { text-align: right; }
+    }
+    @media (max-width: 760px) {
+      .home-dashboard { gap: 14px; margin-bottom: 24px; }
+      .checkin-card { align-items: flex-start; flex-direction: column; gap: 14px; padding: 18px; }
+      .checkin-action { align-items: center; flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 100%; }
+      .checkin-hint { white-space: normal; }
+      .activity-panel { --activity-size: 11px; --activity-gap: 2px; --activity-month-height: 16px; padding: 18px; }
+      .activity-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .activity-legend { align-self: flex-end; }
+      .archive-toolbar { align-items: stretch; flex-direction: column; gap: 10px; }
+      .archive-toolbar .section-head { align-items: flex-start; }
+      .archive-toolbar .section-head span { text-align: left; }
+      .archive-search { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .checkin-copy h2 { font-size: 1.35rem; }
+      .checkin-streak { font-size: .72rem; }
+      .checkin-quote p { font-size: .84rem; }
+      .checkin-action .btn { min-width: 0; flex: 1; }
+      .activity-summary { font-size: .68rem; }
+      .activity-note { font-size: .6rem; }
+    }
+
     /* ---------- practice wordbook preview ---------- */
 
     .practice-preview-card {
@@ -2898,9 +3206,68 @@
         </div>
       </div>
 
-      <div class="section-head">
-        <h2>我的存档</h2>
-        <span>按最近使用排序</span>
+      <div class="home-dashboard">
+        <section class="checkin-card" id="checkinCard" aria-labelledby="checkinTitle">
+          <div class="checkin-copy">
+            <p class="eyebrow">Daily Check-in</p>
+            <h2 id="checkinTitle">每日签到</h2>
+            <p class="checkin-streak"><b id="checkinStreak">0</b><span>天连续签到</span><span class="checkin-divider">·</span><span>累计 <b id="checkinTotal">0</b> 天</span></p>
+            <div class="checkin-quote" id="checkinQuote" aria-live="polite">
+              <p id="checkinQuoteText">今天签到后，抽一句来自 3A 大作或 ACG 作品的鼓励。</p>
+              <span class="checkin-quote-source" id="checkinQuoteSource" hidden></span>
+            </div>
+          </div>
+          <div class="checkin-action">
+            <span class="checkin-tier" id="checkinTier" hidden>3A</span>
+            <button type="button" class="btn btn-primary" id="checkinBtn">签到</button>
+            <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
+          </div>
+        </section>
+
+        <section class="activity-panel" aria-labelledby="activityTitle">
+          <div class="activity-head">
+            <div>
+              <p class="eyebrow">Word Activity</p>
+              <h2 id="activityTitle">单词提交</h2>
+              <p class="activity-summary" id="activitySummary" aria-live="polite">过去一年 · 还没有记录</p>
+            </div>
+            <div class="activity-legend" aria-hidden="true">
+              <span>少</span>
+              <span class="activity-legend-cell level-0"></span>
+              <span class="activity-legend-cell level-1"></span>
+              <span class="activity-legend-cell level-2"></span>
+              <span class="activity-legend-cell level-3"></span>
+              <span class="activity-legend-cell level-4"></span>
+              <span>多</span>
+            </div>
+          </div>
+          <div class="activity-scroll">
+            <div class="activity-chart">
+              <div class="activity-weekdays" aria-hidden="true">
+                <span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span>
+              </div>
+              <div class="activity-main">
+                <div class="activity-months" id="activityMonths" aria-hidden="true"></div>
+                <div class="activity-grid" id="activityGrid" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <p class="activity-note" id="activityNote">每天学习的新词会去重计入；连续练习，格子会慢慢变深。</p>
+        </section>
+      </div>
+
+      <div class="archive-toolbar">
+        <div class="section-head">
+          <h2>我的存档</h2>
+          <span id="archiveHint">拖动卡片排序 · 共 0 个存档</span>
+        </div>
+        <label class="archive-search" for="archiveSearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input id="archiveSearch" type="search" placeholder="搜索存档名、单词或释义…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        </label>
       </div>
       <div class="archive-grid" id="archiveGrid"></div>
 
@@ -3304,6 +3671,9 @@
 
       const ARCHIVES_KEY = 'dictation-archive.v1.archives';
       const SETTINGS_KEY = 'dictation-archive.v1.settings';
+      const CHECKIN_KEY = 'dictation-archive.v1.checkin';
+      const ACTIVITY_KEY = 'dictation-archive.v1.activity';
+      const HOME_ORDER_KEY = 'dictation-archive.v1.home-order';
       const DEFAULT_SETTINGS = {
         accent: 'us',
         order: 'shuffle',
@@ -3324,6 +3694,30 @@
         aux: '助动词', abbr: '缩写', phr: '短语'
       };
 
+      // 中文为学习用途的意译 / 改编，出处标注在签到卡里。
+      const ENCOURAGEMENTS = [
+        { tier: 'aaa', text: '别道歉，去变强。', source: '《God of War》· 奎托斯' },
+        { tier: 'aaa', text: '别放弃，别让自己变成活尸。', source: '《Dark Souls》· 不死人的箴言' },
+        { tier: 'aaa', text: '起来吧，褪色者。前方还有赐福在等你。', source: '《Elden Ring》· 赐福指引' },
+        { tier: 'aaa', text: '犹豫就会败北。', source: '《Sekiro》· 苇名一心' },
+        { tier: 'aaa', text: '完成这场战斗。', source: '《Halo 3》· 士官长' },
+        { tier: 'aaa', text: 'Keep on keeping on. 继续坚持，继续前进。', source: '《Death Stranding》· 山姆' },
+        { tier: 'aaa', text: '撕裂，撕碎，直到一切结束。', source: '《DOOM Eternal》· 毁灭战士' },
+        { tier: 'aaa', text: '醒醒，武士。我们还有一座城市要烧。', source: '《Cyberpunk 2077》· 杰克' },
+        { tier: 'aaa', text: '在错误的时间出现在正确的地方，也能改变世界。', source: '《Half-Life 2》· G-Man' },
+        { tier: 'aaa', text: '龙裔，命运在等你。', source: '《The Elder Scrolls V: Skyrim》· 灰胡子' },
+        { tier: 'acg', text: '球还没有落地，比赛就还没有结束。', source: '《排球少年！！》· 乌养系心' },
+        { tier: 'acg', text: '现在放弃的话，比赛就结束了。', source: '《灌篮高手》· 安西教练' },
+        { tier: 'acg', text: '说到做到，这就是我的忍道。', source: '《火影忍者》· 漩涡鸣人' },
+        { tier: 'acg', text: 'Plus Ultra！——超越极限。', source: '《我的英雄学院》· 雄英高中' },
+        { tier: 'acg', text: '相信你自己，不是我相信着的你，而是你相信着的你自己。', source: '《天元突破红莲螺岩》· 卡米那' },
+        { tier: 'acg', text: '这就是命运石之门的选择。', source: '《命运石之门》· 冈部伦太郎' },
+        { tier: 'acg', text: '从零开始吧。今天也可以重新来过。', source: '《Re:从零开始的异世界生活》· 菜月昴' },
+        { tier: 'acg', text: '人类皆强大。', source: '《Fate/Grand Order》' },
+        { tier: 'acg', text: '不能逃避，不能逃避，不能逃避。', source: '《新世纪福音战士》· 碇真嗣' },
+        { tier: 'acg', text: '人生很长，慢慢来也没关系。', source: '《葬送的芙莉莲》· 芙莉莲' }
+      ];
+
       const $ = (selector, root = document) => root.querySelector(selector);
       const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
       const raf = window.requestAnimationFrame || ((callback) => setTimeout(callback, 0));
@@ -3334,7 +3728,8 @@
         reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
         arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
         speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
-        bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3H18v18l-6-3.5L6 21V4.5Z"/><path d="M9.5 8.5h5"/><path d="M9.5 12h3"/></svg>'
+        bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3H18v18l-6-3.5L6 21V4.5Z"/><path d="M9.5 8.5h5"/><path d="M9.5 12h3"/></svg>',
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
       };
 
       const screens = {
@@ -3349,6 +3744,11 @@
 
       let archives = [];
       let settings = { ...DEFAULT_SETTINGS };
+      let homeOrder = [];
+      let archiveFilter = '';
+      let archiveDrag = null;
+      let checkin = { dates: [] };
+      let activity = {};
       let storageOK = true;
       let currentScreen = 'home';
       let editorMode = 'new';
@@ -3421,9 +3821,36 @@
         }
         return items;
       }
-      function todayStamp() {
-        const date = new Date();
+      function localDateKey(date) {
         return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      }
+      function todayStamp() {
+        return localDateKey(new Date());
+      }
+      function parseDateKey(key) {
+        const parts = String(key || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      function shiftDateKey(key, days) {
+        const date = parseDateKey(key);
+        if (!date) return key;
+        date.setDate(date.getDate() + days);
+        return localDateKey(date);
+      }
+      function addDays(date, days) {
+        const next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        next.setDate(next.getDate() + days);
+        return next;
+      }
+      function hashString(value) {
+        let hash = 2166136261;
+        const text = String(value);
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return hash >>> 0;
       }
       function timeAgo(iso) {
         if (!iso) return '';
@@ -3718,6 +4145,316 @@
         }
       }
 
+      function loadHomeOrder() {
+        homeOrder = [];
+        if (!storageOK) return;
+        try {
+          const raw = localStorage.getItem(HOME_ORDER_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed)) homeOrder = parsed.filter((id) => typeof id === 'string');
+        } catch (error) {
+          console.warn('读取存档排序失败', error);
+        }
+      }
+
+      function saveHomeOrder() {
+        if (!storageOK) return false;
+        const ids = new Set(archives.map((archive) => archive.id));
+        const seen = new Set();
+        homeOrder = homeOrder.filter((id) => {
+          if (!ids.has(id) || seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        });
+        try {
+          localStorage.setItem(HOME_ORDER_KEY, JSON.stringify(homeOrder));
+          return true;
+        } catch (error) {
+          console.warn('保存存档排序失败', error);
+          return false;
+        }
+      }
+
+      function reconcileHomeOrder() {
+        const ids = new Set(archives.map((archive) => archive.id));
+        const seen = new Set();
+        const ordered = [];
+        for (const id of homeOrder) {
+          if (ids.has(id) && !seen.has(id)) {
+            ordered.push(id);
+            seen.add(id);
+          }
+        }
+        const missing = archives
+          .filter((archive) => !seen.has(archive.id))
+          .sort((a, b) => archiveSortTime(b) - archiveSortTime(a))
+          .map((archive) => archive.id);
+        homeOrder = [...missing, ...ordered];
+        saveHomeOrder();
+      }
+
+      function getOrderedArchives() {
+        const byId = new Map(archives.map((archive) => [archive.id, archive]));
+        const seen = new Set();
+        const ordered = [];
+        for (const id of homeOrder) {
+          const archive = byId.get(id);
+          if (archive && !seen.has(id)) {
+            ordered.push(archive);
+            seen.add(id);
+          }
+        }
+        for (const archive of archives) {
+          if (!seen.has(archive.id)) ordered.push(archive);
+        }
+        return ordered;
+      }
+
+      function addHomeOrderId(id) {
+        if (!id) return;
+        homeOrder = [id, ...homeOrder.filter((item) => item !== id)];
+        saveHomeOrder();
+      }
+
+      function removeHomeOrderId(id) {
+        homeOrder = homeOrder.filter((item) => item !== id);
+        saveHomeOrder();
+      }
+
+      function loadCheckin() {
+        checkin = { dates: [] };
+        if (!storageOK) return;
+        try {
+          const raw = localStorage.getItem(CHECKIN_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && Array.isArray(parsed.dates)) {
+            const valid = parsed.dates.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && parseDateKey(key));
+            checkin.dates = Array.from(new Set(valid)).sort();
+          }
+        } catch (error) {
+          console.warn('读取签到记录失败', error);
+        }
+      }
+
+      function saveCheckin() {
+        if (!storageOK) return false;
+        try {
+          localStorage.setItem(CHECKIN_KEY, JSON.stringify(checkin));
+          return true;
+        } catch (error) {
+          console.warn('保存签到记录失败', error);
+          return false;
+        }
+      }
+
+      function calculateCheckinStreak(dates, todayKey = todayStamp()) {
+        const set = dates instanceof Set ? dates : new Set(dates || []);
+        if (!set.size) return 0;
+        let cursor = set.has(todayKey) ? todayKey : shiftDateKey(todayKey, -1);
+        let streak = 0;
+        while (set.has(cursor) && streak < 10000) {
+          streak++;
+          cursor = shiftDateKey(cursor, -1);
+        }
+        return streak;
+      }
+
+      function pickEncouragement(dateKey, streak) {
+        const aaa = ENCOURAGEMENTS.filter((item) => item.tier === 'aaa');
+        const acg = ENCOURAGEMENTS.filter((item) => item.tier === 'acg');
+        if (!aaa.length && !acg.length) return null;
+        const hash = hashString(dateKey + '|' + streak);
+        // 3A 优先：约 80% 抽到 3A；首次签到和连续 7 天时强制 3A。
+        const forceAaa = streak === 1 || (streak > 0 && streak % 7 === 0);
+        const useAcg = !forceAaa && acg.length > 0 && hash % 5 === 0;
+        const pool = useAcg ? acg : (aaa.length ? aaa : acg);
+        return pool[Math.floor(hash / 5) % pool.length] || null;
+      }
+
+      function renderCheckin(celebrate = false) {
+        const card = $('#checkinCard');
+        if (!card) return;
+        const today = todayStamp();
+        const dates = new Set(checkin.dates || []);
+        const hasToday = dates.has(today);
+        const streak = calculateCheckinStreak(dates, today);
+        const quote = hasToday ? pickEncouragement(today, streak) : null;
+        $('#checkinStreak').textContent = String(streak);
+        $('#checkinTotal').textContent = String(checkin.dates.length);
+        $('#checkinQuoteText').textContent = quote
+          ? quote.text
+          : '今天签到后，抽一句来自 3A 大作或 ACG 作品的鼓励。';
+        const source = $('#checkinQuoteSource');
+        source.hidden = !quote;
+        source.textContent = quote ? '—— ' + quote.source : '';
+        const tier = $('#checkinTier');
+        tier.hidden = !quote;
+        tier.textContent = quote ? (quote.tier === 'aaa' ? '3A' : 'ACG') : '';
+        tier.classList.toggle('is-acg', Boolean(quote && quote.tier === 'acg'));
+        const button = $('#checkinBtn');
+        button.disabled = hasToday;
+        button.textContent = hasToday ? '今日已签到 ✓' : '签到';
+        $('#checkinHint').textContent = hasToday ? '明天再来，保持连续签到' : '每天一次 · 连续签到更有成就感';
+        card.classList.toggle('is-checked', hasToday);
+        if (celebrate) {
+          card.classList.remove('is-celebrating');
+          void card.offsetWidth;
+          card.classList.add('is-celebrating');
+          setTimeout(() => card.classList.remove('is-celebrating'), 820);
+        }
+      }
+
+      function doCheckin() {
+        const today = todayStamp();
+        const dates = new Set(checkin.dates || []);
+        if (dates.has(today)) {
+          renderCheckin(true);
+          showToast('今天已经签到过了');
+          return;
+        }
+        dates.add(today);
+        checkin.dates = Array.from(dates).sort();
+        const saved = saveCheckin();
+        renderCheckin(true);
+        const streak = calculateCheckinStreak(checkin.dates, today);
+        showToast(saved ? '签到成功 · 连续 ' + streak + ' 天' : '签到已记录，但浏览器存储失败', saved ? '' : 'error');
+      }
+
+      function loadActivity() {
+        activity = {};
+        if (!storageOK) return;
+        try {
+          const raw = localStorage.getItem(ACTIVITY_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && typeof parsed === 'object') {
+            for (const [key, value] of Object.entries(parsed)) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !Array.isArray(value)) continue;
+              activity[key] = Array.from(new Set(value.filter((item) => typeof item === 'string')));
+            }
+          }
+        } catch (error) {
+          console.warn('读取单词活动失败', error);
+        }
+      }
+
+      function saveActivity() {
+        if (!storageOK) return false;
+        const cutoff = shiftDateKey(todayStamp(), -400);
+        for (const key of Object.keys(activity)) {
+          if (key < cutoff) delete activity[key];
+        }
+        try {
+          localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+          return true;
+        } catch (error) {
+          console.warn('保存单词活动失败', error);
+          return false;
+        }
+      }
+
+      function seedActivityFromArchives() {
+        let changed = false;
+        for (const archive of archives) {
+          for (const word of archive.words) {
+            if (!word.lastSeen) continue;
+            const time = Date.parse(word.lastSeen);
+            if (Number.isNaN(time)) continue;
+            const key = localDateKey(new Date(time));
+            const item = archive.id + '::' + normWord(word.text);
+            const list = Array.isArray(activity[key]) ? activity[key] : [];
+            if (!list.includes(item)) {
+              list.push(item);
+              activity[key] = list;
+              changed = true;
+            }
+          }
+        }
+        if (changed) saveActivity();
+      }
+
+      function recordDailyWord(archiveId, word) {
+        if (!archiveId || !word || !word.text) return;
+        const date = todayStamp();
+        const item = archiveId + '::' + normWord(word.text);
+        const list = Array.isArray(activity[date]) ? activity[date] : [];
+        if (list.includes(item)) return;
+        list.push(item);
+        activity[date] = list;
+        saveActivity();
+        if (currentScreen === 'home') renderActivityHeatmap();
+      }
+
+      function renderActivityHeatmap() {
+        const grid = $('#activityGrid');
+        const months = $('#activityMonths');
+        if (!grid || !months) return;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const start = addDays(today, -364);
+        start.setDate(start.getDate() - start.getDay());
+        const end = addDays(today, 6 - today.getDay());
+        const days = [];
+        for (let date = new Date(start); date.getTime() <= end.getTime(); date = addDays(date, 1)) {
+          days.push(date);
+        }
+        const weeks = Math.ceil(days.length / 7);
+        const labels = [];
+        let lastMonth = -1;
+        days.forEach((date, index) => {
+          if (index === 0 || date.getDate() === 1) {
+            if (date.getMonth() !== lastMonth) {
+              labels.push({ week: Math.floor(index / 7), month: date.getMonth() });
+              lastMonth = date.getMonth();
+            }
+          }
+        });
+        months.style.gridTemplateColumns = 'repeat(' + weeks + ', var(--activity-size))';
+        months.innerHTML = labels.map((label) => (
+          '<span style="grid-column:' + (label.week + 1) + '">' + (label.month + 1) + '月</span>'
+        )).join('');
+        const todayKey = localDateKey(today);
+        let total = 0;
+        let activeDays = 0;
+        let todayCount = 0;
+        grid.innerHTML = days.map((date) => {
+          const key = localDateKey(date);
+          const list = Array.isArray(activity[key]) ? activity[key] : [];
+          const count = list.length;
+          const future = date.getTime() > today.getTime();
+          if (!future) {
+            total += count;
+            if (count) activeDays++;
+            if (key === todayKey) todayCount = count;
+          }
+          const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4;
+          const classes = ['activity-cell', 'level-' + level];
+          if (future) classes.push('is-future');
+          if (key === todayKey) classes.push('is-today');
+          const title = future
+            ? ''
+            : date.getFullYear() + '年' + (date.getMonth() + 1) + '月' + date.getDate() + '日 · ' + count + ' 个词';
+          return '<span class="' + classes.join(' ') + '" title="' + escapeHtml(title) + '"></span>';
+        }).join('');
+        const summary = $('#activitySummary');
+        if (summary) {
+          summary.textContent = activeDays
+            ? '过去一年 · 共 ' + total + ' 个词次 · 今天 ' + todayCount + ' 个 · ' + activeDays + ' 天有记录'
+            : '过去一年 · 还没有记录';
+        }
+        const note = $('#activityNote');
+        if (note) {
+          note.textContent = activeDays
+            ? '同一单词每天只计一次 · 深色格子代表当天学习更多词'
+            : '开始听写或练习后，这里会记录每天学过的单词。';
+        }
+        const scroller = $('.activity-scroll');
+        if (scroller) {
+          raf(() => {
+            scroller.scrollLeft = scroller.scrollWidth;
+          });
+        }
+      }
+
       async function lookupBatch(words) {
         if (location.protocol === 'file:') {
           const error = new Error('definition service is unavailable from file://');
@@ -3894,12 +4631,48 @@
         $('#statArchives').textContent = archives.length;
         $('#statWords').textContent = totalWords;
         $('#statAccuracy').textContent = attempts ? Math.round((totalCorrect / attempts) * 100) + '%' : '—';
-        const sorted = archives.slice().sort((a, b) => archiveSortTime(b) - archiveSortTime(a));
-        $('#archiveGrid').innerHTML = sorted.length ? sorted.map(renderArchiveCard).join('') : emptyStateHtml();
+        const ordered = getOrderedArchives();
+        const query = archiveFilter.trim();
+        const normalizedQuery = query.toLowerCase();
+        const matchesArchive = (archive) => {
+          if (archive.name.toLowerCase().includes(normalizedQuery)) return true;
+          return archive.words.some((word) => (
+            word.text.toLowerCase().includes(normalizedQuery)
+            || (Array.isArray(word.defs) && word.defs.some((entry) => (entry.meaning || '').toLowerCase().includes(normalizedQuery)))
+          ));
+        };
+        const visible = query ? ordered.filter(matchesArchive) : ordered;
+        const grid = $('#archiveGrid');
+        grid.classList.toggle('is-filtered', Boolean(query) && ordered.length > 0);
+        if (visible.length) {
+          grid.innerHTML = visible.map((archive, index) => {
+            let matchedText = '';
+            if (query) {
+              const matchedWord = archive.words.find((word) => (
+                word.text.toLowerCase().includes(normalizedQuery)
+                || (Array.isArray(word.defs) && word.defs.some((entry) => (entry.meaning || '').toLowerCase().includes(normalizedQuery)))
+              ));
+              if (matchedWord) matchedText = matchedWord.text;
+            }
+            return renderArchiveCard(archive, index, matchedText);
+          }).join('');
+        } else {
+          grid.innerHTML = ordered.length ? emptySearchHtml() : emptyStateHtml();
+        }
+        const hint = $('#archiveHint');
+        if (hint) {
+          hint.textContent = ordered.length === 0
+            ? '共 0 个存档'
+            : query
+              ? '找到 ' + visible.length + ' 个存档 · 清空搜索后可拖动'
+              : (coarsePointer ? '共 ' + ordered.length + ' 个存档' : '拖动卡片排序 · 共 ' + ordered.length + ' 个存档');
+        }
         $('#exportBtn').disabled = archives.length === 0;
+        renderCheckin();
+        renderActivityHeatmap();
       }
 
-      function renderArchiveCard(archive, index) {
+      function renderArchiveCard(archive, index, matchedText = '') {
         const stats = archiveStats(archive);
         const defs = definitionStats(archive);
         const last = archive.lastPracticedAt ? '上次练习：' + timeAgo(archive.lastPracticedAt) : '尚未练习';
@@ -3912,10 +4685,13 @@
           ? '<span class="defs-metric loading">释义补全中…</span>'
           : '<span class="defs-metric' + defsClass + '"><b>' + defs.withDefs + '</b>/' + defs.total + ' 释义</span>';
         const resetDisabled = stats.attempts === 0 ? ' disabled' : '';
+        const matchLine = matchedText
+          ? '<p class="card-match">匹配单词 <b>' + escapeHtml(matchedText) + '</b></p>'
+          : '';
         return `
-          <article class="archive-card">
+          <article class="archive-card" data-id="${safeId}" aria-label="${safeName}">
             <div class="card-head">
-              <span class="card-index">${String(index + 1).padStart(2, '0')}</span>
+              <span class="card-index"><span class="card-grip" aria-hidden="true">⠿</span><span class="card-index-number">${String(index + 1).padStart(2, '0')}</span></span>
               <div class="card-tools">
                 <button type="button" class="icon-btn reset-btn" data-action="reset" data-id="${safeId}" aria-label="重置 ${safeName} 的练习记录" title="重置练习记录"${resetDisabled}>${icons.reset}</button>
                 <button type="button" class="icon-btn" data-action="edit" data-id="${safeId}" aria-label="编辑存档 ${safeName}" title="编辑">${icons.edit}</button>
@@ -3924,6 +4700,7 @@
             </div>
             <h3 class="card-title">${safeName}</h3>
             <p class="card-meta">${archive.words.length} 个词 · ${last}</p>
+            ${matchLine}
             <div class="card-metrics">
               <span><b>${accuracy}</b> 正确率</span>
               <span${wrongClass}><b>${stats.wrongWords}</b> 个错词</span>
@@ -3938,6 +4715,207 @@
             </div>
           </article>
         `;
+      }
+
+      function emptySearchHtml() {
+        return `
+          <div class="empty archive-empty-search">
+            <div class="empty-mark">${icons.search}</div>
+            <h2>没有找到匹配的存档</h2>
+            <p>换一个存档名或单词试试，或者清空搜索查看全部存档。</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-ghost" data-action="clear-search">清空搜索</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function clearArchiveSearch() {
+        archiveFilter = '';
+        const input = $('#archiveSearch');
+        if (input) input.value = '';
+        renderHome();
+      }
+
+      function updateArchiveCardIndexes() {
+        $$('#archiveGrid .archive-card').forEach((card, index) => {
+          const number = card.querySelector('.card-index-number');
+          if (number) number.textContent = String(index + 1).padStart(2, '0');
+        });
+      }
+
+      function onArchivePointerDown(event) {
+        if (currentScreen !== 'home' || archiveDrag || archiveFilter.trim()) return;
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        const card = event.target.closest('.archive-card');
+        if (!card || event.target.closest('button, a, input, textarea, select')) return;
+        const id = card.dataset.id;
+        if (!id) return;
+        const rect = card.getBoundingClientRect();
+        archiveDrag = {
+          card,
+          id,
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          rect,
+          offsetX: event.clientX - rect.left,
+          offsetY: event.clientY - rect.top,
+          started: false,
+          placeholder: null,
+          dx: 0,
+          dy: 0,
+          tilt: 0,
+          lastX: event.clientX
+        };
+        event.preventDefault();
+      }
+
+      function startArchiveDrag(drag) {
+        drag.started = true;
+        document.body.classList.add('archive-dragging');
+        const placeholder = document.createElement('div');
+        placeholder.className = 'archive-placeholder';
+        placeholder.style.height = drag.rect.height + 'px';
+        drag.card.before(placeholder);
+        drag.placeholder = placeholder;
+        const card = drag.card;
+        card.style.position = 'fixed';
+        card.style.left = drag.rect.left + 'px';
+        card.style.top = drag.rect.top + 'px';
+        card.style.width = drag.rect.width + 'px';
+        card.style.height = drag.rect.height + 'px';
+        card.style.margin = '0';
+        card.style.zIndex = '80';
+        card.style.transform = 'translate3d(0, 0, 0) scale(1.04) rotate(0deg)';
+        card.classList.add('is-dragging');
+        try { card.setPointerCapture(drag.pointerId); } catch (error) { /* ignore */ }
+      }
+
+      function autoScrollArchiveDrag(clientY) {
+        const margin = 90;
+        if (clientY < margin) {
+          window.scrollBy(0, -Math.ceil((margin - clientY) / 7));
+        } else if (clientY > window.innerHeight - margin) {
+          window.scrollBy(0, Math.ceil((clientY - (window.innerHeight - margin)) / 7));
+        }
+      }
+
+      function updateArchivePlaceholder(drag, clientX, clientY) {
+        const grid = $('#archiveGrid');
+        if (!grid || !drag.placeholder) return;
+        const cards = $$('#archiveGrid .archive-card:not(.is-dragging)');
+        const hit = document.elementFromPoint(clientX, clientY);
+        const target = hit ? hit.closest('.archive-card') : null;
+        let insertIndex = -1;
+        if (target && cards.includes(target)) {
+          const rect = target.getBoundingClientRect();
+          const relY = (clientY - rect.top) / rect.height;
+          const relX = (clientX - rect.left) / rect.width;
+          const before = relY < .35 ? true : relY > .65 ? false : relX < .5;
+          insertIndex = cards.indexOf(target) + (before ? 0 : 1);
+        } else {
+          const gridRect = grid.getBoundingClientRect();
+          if (clientY < gridRect.top) insertIndex = 0;
+          else if (clientY > gridRect.bottom) insertIndex = cards.length;
+          else return;
+        }
+        const reference = insertIndex >= 0 && insertIndex < cards.length ? cards[insertIndex] : null;
+        if (drag.placeholder.nextElementSibling === reference) return;
+        const beforeRects = new Map(cards.map((card) => [card, card.getBoundingClientRect()]));
+        grid.insertBefore(drag.placeholder, reference);
+        if (composerReducedMotion) return;
+        cards.forEach((card) => {
+          const before = beforeRects.get(card);
+          const after = card.getBoundingClientRect();
+          const dx = before.left - after.left;
+          const dy = before.top - after.top;
+          if ((dx || dy) && typeof card.animate === 'function') {
+            card.animate(
+              [{ transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'translate(0, 0)' }],
+              { duration: 220, easing: 'cubic-bezier(.2, .7, .3, 1)' }
+            );
+          }
+        });
+      }
+
+      function onArchivePointerMove(event) {
+        const drag = archiveDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (!drag.started) {
+          if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+          startArchiveDrag(drag);
+        }
+        event.preventDefault();
+        drag.dx = event.clientX - drag.offsetX - drag.rect.left;
+        drag.dy = event.clientY - drag.offsetY - drag.rect.top;
+        const rawTilt = Math.max(-3, Math.min(3, (event.clientX - drag.lastX) * 0.35));
+        drag.tilt = drag.tilt * 0.7 + rawTilt * 0.3;
+        drag.lastX = event.clientX;
+        drag.card.style.transform = 'translate3d(' + drag.dx + 'px, ' + drag.dy + 'px, 0) scale(1.04) rotate(' + drag.tilt.toFixed(2) + 'deg)';
+        updateArchivePlaceholder(drag, event.clientX, event.clientY);
+        autoScrollArchiveDrag(event.clientY);
+      }
+
+      function finishArchiveDrag(drag) {
+        if (!drag || !drag.started || !drag.placeholder) {
+          archiveDrag = null;
+          return;
+        }
+        const card = drag.card;
+        const placeholder = drag.placeholder;
+        const grid = $('#archiveGrid');
+        const order = [];
+        for (const child of grid.children) {
+          if (child === placeholder) order.push(drag.id);
+          else if (child.classList.contains('archive-card') && child !== card) order.push(child.dataset.id);
+        }
+        homeOrder = order.filter((id) => archives.some((archive) => archive.id === id));
+        const saved = saveHomeOrder();
+        const targetRect = placeholder.getBoundingClientRect();
+        const targetDx = targetRect.left - drag.rect.left;
+        const targetDy = targetRect.top - drag.rect.top;
+        const fromTransform = card.style.transform || 'translate3d(0, 0, 0) scale(1.04) rotate(0deg)';
+        archiveDrag = null;
+        document.body.classList.remove('archive-dragging');
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          placeholder.replaceWith(card);
+          card.classList.remove('is-dragging');
+          card.style.cssText = '';
+          updateArchiveCardIndexes();
+          showToast(saved ? '存档顺序已保存' : '排序未能写入浏览器存储', saved ? '' : 'error');
+        };
+        if (composerReducedMotion || typeof card.animate !== 'function') {
+          finish();
+          return;
+        }
+        const animation = card.animate([
+          { transform: fromTransform, boxShadow: '0 34px 70px rgba(32, 42, 35, .26), 0 12px 24px rgba(32, 42, 35, .18)' },
+          { transform: 'translate3d(' + targetDx + 'px, ' + targetDy + 'px, 0) scale(1) rotate(0deg)', boxShadow: '0 8px 24px rgba(32, 42, 35, .06)' }
+        ], { duration: 230, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+        animation.onfinish = finish;
+        animation.oncancel = finish;
+        setTimeout(finish, 450);
+      }
+
+      function onArchivePointerUp(event) {
+        const drag = archiveDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (!drag.started) {
+          archiveDrag = null;
+          return;
+        }
+        event.preventDefault();
+        finishArchiveDrag(drag);
+      }
+
+      function onArchivePointerCancel(event) {
+        const drag = archiveDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        finishArchiveDrag(drag);
       }
 
       function emptyStateHtml() {
@@ -5014,9 +5992,15 @@
             lastPracticedAt: null
           };
           archives.push(archive);
+          addHomeOrderId(archive.id);
           savedArchive = archive;
         }
         const saved = saveArchives();
+        if (!wasEdit) {
+          archiveFilter = '';
+          const search = $('#archiveSearch');
+          if (search) search.value = '';
+        }
         resetComposerState();
         showScreen('home');
         renderHome();
@@ -5043,7 +6027,11 @@
           lastPracticedAt: null
         };
         archives.push(archive);
+        addHomeOrderId(archive.id);
         const saved = saveArchives();
+        archiveFilter = '';
+        const search = $('#archiveSearch');
+        if (search) search.value = '';
         renderHome();
         showToast(saved ? '已创建示例存档' : '示例已创建，但浏览器存储失败', saved ? '' : 'error');
         if (saved) ensureDefinitions(archive, { silent: false });
@@ -5059,6 +6047,7 @@
         });
         if (!confirmed) return;
         archives = archives.filter((item) => item.id !== archive.id);
+        removeHomeOrderId(archive.id);
         const saved = saveArchives();
         renderHome();
         showToast(saved ? '存档已删除' : '存档已从当前页面删除，但浏览器存储失败', saved ? '' : 'error');
@@ -5632,6 +6621,7 @@
           });
           if (request !== playRequest || !browseSession) return;
           browseSession.visited.add(browseSession.index);
+          recordDailyWord(browseSession.archiveId, word);
           const active = $('#wordRail .rail-item.active');
           if (active) active.classList.add('visited');
           const last = browseSession.index >= browseSession.words.length - 1;
@@ -5783,6 +6773,7 @@
         session.answered = true;
         session.results.push({ text: word.text, answer: String(answer || '').trim(), correct, word });
         word.lastSeen = nowISO();
+        recordDailyWord(session.archiveId, word);
         if (correct) {
           session.correct++;
           word.correct = (word.correct || 0) + 1;
@@ -6231,10 +7222,13 @@
         if (!archives.length) return;
         const payload = {
           app: 'dictation-archive',
-          version: 1,
+          version: 2,
           exportedAt: nowISO(),
           archives,
-          settings
+          settings,
+          homeOrder,
+          checkin,
+          activity
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -6265,7 +7259,29 @@
             ids.add(archive.id);
             archives.push(archive);
           }
+          const importedIds = imported.map((archive) => archive.id);
+          homeOrder = [...importedIds, ...homeOrder.filter((id) => !importedIds.includes(id))];
+          saveHomeOrder();
+          if (data && data.checkin && Array.isArray(data.checkin.dates)) {
+            const validDates = data.checkin.dates.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && parseDateKey(key));
+            checkin.dates = Array.from(new Set([...(checkin.dates || []), ...validDates])).sort();
+            saveCheckin();
+          }
+          if (data && data.activity && typeof data.activity === 'object') {
+            for (const [key, value] of Object.entries(data.activity)) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !Array.isArray(value)) continue;
+              const items = new Set(activity[key] || []);
+              for (const item of value) {
+                if (typeof item === 'string') items.add(item);
+              }
+              activity[key] = Array.from(items);
+            }
+            saveActivity();
+          }
           const saved = saveArchives();
+          archiveFilter = '';
+          const search = $('#archiveSearch');
+          if (search) search.value = '';
           renderHome();
           showToast(saved ? '已导入 ' + imported.length + ' 个存档' : '已导入 ' + imported.length + ' 个存档，但浏览器存储失败', saved ? '' : 'error');
         } catch (error) {
@@ -6424,6 +7440,10 @@
             createDemo();
             return;
           }
+          if (action === 'clear-search') {
+            clearArchiveSearch();
+            return;
+          }
           const archive = archives.find((item) => item.id === button.dataset.id);
           if (!archive) return;
           if (action === 'dictate') openSetup(archive.id, 'dictation');
@@ -6435,6 +7455,28 @@
             resetArchiveStats(archive);
           } else if (action === 'delete') deleteArchive(archive);
         });
+
+        $('#checkinBtn').addEventListener('click', doCheckin);
+        $('#archiveSearch').addEventListener('input', (event) => {
+          archiveFilter = event.target.value;
+          renderHome();
+        });
+        $('#archiveSearch').addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            if (event.target.value) {
+              event.target.value = '';
+              archiveFilter = '';
+              renderHome();
+            } else {
+              event.target.blur();
+            }
+          }
+        });
+        $('#archiveGrid').addEventListener('pointerdown', onArchivePointerDown);
+        window.addEventListener('pointermove', onArchivePointerMove);
+        window.addEventListener('pointerup', onArchivePointerUp);
+        window.addEventListener('pointercancel', onArchivePointerCancel);
 
         $('#editorBack').addEventListener('click', goHome);
         $('#saveArchive').addEventListener('click', saveEditor);
@@ -6639,6 +7681,11 @@
         composerReducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
         loadSettings();
         loadArchives();
+        loadHomeOrder();
+        reconcileHomeOrder();
+        loadCheckin();
+        loadActivity();
+        seedActivityFromArchives();
         bindEvents();
         renderHome();
         showScreen('home');
