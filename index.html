@@ -2632,7 +2632,19 @@
       gap: 7px 12px;
       width: 100%;
     }
+    .checkin-subactions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
     .checkin-hint { color: var(--muted); font-size: .62rem; line-height: 1.5; text-align: right; }
+    .checkin-reset {
+      padding: 3px 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .6rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: color .18s ease;
+    }
+    .checkin-reset:hover { color: var(--danger); }
     .checkin-card.is-checked { border-color: var(--accent); }
     .checkin-card.is-checked .checkin-copy h2 { color: var(--accent); }
     .checkin-card.is-checked #checkinBtn {
@@ -3340,7 +3352,10 @@
           </div>
           <div class="checkin-action">
             <button type="button" class="btn btn-primary" id="checkinBtn">签到</button>
-            <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
+            <div class="checkin-subactions">
+              <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
+              <button type="button" class="checkin-reset" id="checkinReset" hidden>重置今日签到</button>
+            </div>
           </div>
         </section>
 
@@ -3856,6 +3871,16 @@
         { tier: 'aaa', text: '醒醒，武士。我们还有一座城市要烧。', source: '《Cyberpunk 2077》· 杰克' },
         { tier: 'aaa', text: '在错误的时间出现在正确的地方，也能改变世界。', source: '《Half-Life 2》· G-Man' },
         { tier: 'aaa', text: '龙裔，命运在等你。', source: '《The Elder Scrolls V: Skyrim》· 灰胡子' },
+        { tier: 'aaa', text: '过去无法改变，我们只能继续向前。', source: '《Red Dead Redemption 2》· 亚瑟·摩根' },
+        { tier: 'aaa', text: '坚持下去，活下去。', source: '《The Last of Us》· 艾莉' },
+        { tier: 'aaa', text: '猎人，就该去狩猎。', source: '《Bloodborne》· 猎人箴言' },
+        { tier: 'aaa', text: '这个世界永远需要更多英雄。', source: '《Overwatch》· 温斯顿' },
+        { tier: 'aaa', text: '愿你永远行走在水晶的光芒之中。', source: '《Final Fantasy XIV》· 海德林' },
+        { tier: 'aaa', text: '愿众神看顾你的战斗，朋友。', source: '《The Elder Scrolls V: Skyrim》· 天际守卫' },
+        { tier: 'aaa', text: '赞美太阳！', source: '《Dark Souls》· 索拉尔' },
+        { tier: 'aaa', text: '因为能做到，所以必须去做。', source: '《Portal 2》· Cave Johnson' },
+        { tier: 'aaa', text: '一个人走太危险了，拿着这个。', source: '《The Legend of Zelda》· 洞窟老人' },
+        { tier: 'aaa', text: '出发吧！', source: '《Super Mario》· 马里奥' },
         { tier: 'acg', text: '球还没有落地，比赛就还没有结束。', source: '《排球少年！！》· 乌养系心' },
         { tier: 'acg', text: '现在放弃的话，比赛就结束了。', source: '《灌篮高手》· 安西教练' },
         { tier: 'acg', text: '说到做到，这就是我的忍道。', source: '《火影忍者》· 漩涡鸣人' },
@@ -3865,7 +3890,17 @@
         { tier: 'acg', text: '从零开始吧。今天也可以重新来过。', source: '《Re:从零开始的异世界生活》· 菜月昴' },
         { tier: 'acg', text: '人类皆强大。', source: '《Fate/Grand Order》' },
         { tier: 'acg', text: '不能逃避，不能逃避，不能逃避。', source: '《新世纪福音战士》· 碇真嗣' },
-        { tier: 'acg', text: '人生很长，慢慢来也没关系。', source: '《葬送的芙莉莲》· 芙莉莲' }
+        { tier: 'acg', text: '人生很长，慢慢来也没关系。', source: '《葬送的芙莉莲》· 芙莉莲' },
+        { tier: 'acg', text: '我是要成为海贼王的男人！', source: '《One Piece》· 蒙奇·D·路飞' },
+        { tier: 'acg', text: '绝对没问题的！', source: '《魔卡少女樱》· 木之本樱' },
+        { tier: 'acg', text: '活下去。', source: '《Code Geass》· 鲁路修' },
+        { tier: 'acg', text: '向着星辰与深渊。', source: '《原神》· 冒险家协会' },
+        { tier: 'acg', text: '愿此行，终抵群星。', source: '《崩坏：星穹铁道》' },
+        { tier: 'acg', text: '无论如何都要活下去。', source: '《鬼灭之刃》· 灶门炭治郎' },
+        { tier: 'acg', text: '这个世界没有偶然，只有必然。', source: '《刀剑神域》· 茅场晶彦' },
+        { tier: 'acg', text: '只要还活着，总会有好事发生。', source: '《银魂》· 坂田银时' },
+        { tier: 'acg', text: '慢慢来，也是一种前进。', source: '《Persona 5》· 摩尔加纳' },
+        { tier: 'acg', text: '保持决心。', source: '《Undertale》' }
       ];
 
       const $ = (selector, root = document) => root.querySelector(selector);
@@ -3897,7 +3932,8 @@
       let homeOrder = [];
       let archiveFilter = '';
       let archiveDrag = null;
-      let checkin = { dates: [] };
+      let checkin = { dates: [], draw: 0 };
+      let checkinResetNotice = false;
       let activity = {};
       let reviewRecommendations = [];
       let reviewOpen = false;
@@ -4374,7 +4410,8 @@
       }
 
       function loadCheckin() {
-        checkin = { dates: [] };
+        checkin = { dates: [], draw: 0 };
+        checkinResetNotice = false;
         if (!storageOK) return;
         try {
           const raw = localStorage.getItem(CHECKIN_KEY);
@@ -4382,6 +4419,19 @@
           if (parsed && Array.isArray(parsed.dates)) {
             const valid = parsed.dates.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && parseDateKey(key));
             checkin.dates = Array.from(new Set(valid)).sort();
+            const hasDraw = typeof parsed.draw === 'number';
+            const draw = Number(parsed.draw);
+            checkin.draw = Number.isFinite(draw) ? Math.max(0, Math.floor(draw)) : 0;
+            if (!hasDraw) {
+              // 升级到带抽签序号的签到数据时，清掉今天，让本轮可以重新抽一次。
+              const today = todayStamp();
+              if (checkin.dates.includes(today)) {
+                checkin.dates = checkin.dates.filter((key) => key !== today);
+                checkinResetNotice = true;
+              }
+              checkin.draw = 0;
+              saveCheckin();
+            }
           }
         } catch (error) {
           console.warn('读取签到记录失败', error);
@@ -4411,11 +4461,11 @@
         return streak;
       }
 
-      function pickEncouragement(dateKey, streak) {
+      function pickEncouragement(dateKey, streak, draw = 0) {
         const aaa = ENCOURAGEMENTS.filter((item) => item.tier === 'aaa');
         const acg = ENCOURAGEMENTS.filter((item) => item.tier === 'acg');
         if (!aaa.length && !acg.length) return null;
-        const hash = hashString(dateKey + '|' + streak);
+        const hash = hashString(dateKey + '|' + streak + '|' + draw);
         // 3A 优先：约 80% 抽到 3A；首次签到和连续 7 天时强制 3A。
         const forceAaa = streak === 1 || (streak > 0 && streak % 7 === 0);
         const useAcg = !forceAaa && acg.length > 0 && hash % 5 === 0;
@@ -4430,7 +4480,7 @@
         const dates = new Set(checkin.dates || []);
         const hasToday = dates.has(today);
         const streak = calculateCheckinStreak(dates, today);
-        const quote = hasToday ? pickEncouragement(today, streak) : null;
+        const quote = hasToday ? pickEncouragement(today, streak, checkin.draw || 0) : null;
         $('#checkinStreak').textContent = String(streak);
         $('#checkinTotal').textContent = String(checkin.dates.length);
         $('#checkinQuoteText').textContent = quote
@@ -4442,7 +4492,9 @@
         const button = $('#checkinBtn');
         button.disabled = hasToday;
         button.textContent = hasToday ? '今日已签到 ✓' : '签到';
-        $('#checkinHint').textContent = hasToday ? '明天再来，保持连续签到' : '每天一次 · 连续签到更有成就感';
+        $('#checkinHint').textContent = hasToday ? '明天再来' : '每天一次 · 连续签到更有成就感';
+        const reset = $('#checkinReset');
+        if (reset) reset.hidden = !hasToday;
         card.classList.toggle('is-checked', hasToday);
         if (celebrate) {
           card.classList.remove('is-celebrating');
@@ -4462,10 +4514,27 @@
         }
         dates.add(today);
         checkin.dates = Array.from(dates).sort();
+        checkin.draw = Math.max(0, Number(checkin.draw) || 0) + 1;
         const saved = saveCheckin();
         renderCheckin(true);
         const streak = calculateCheckinStreak(checkin.dates, today);
         showToast(saved ? '签到成功 · 连续 ' + streak + ' 天' : '签到已记录，但浏览器存储失败', saved ? '' : 'error');
+      }
+
+      function resetTodayCheckin(showMessage = true) {
+        const today = todayStamp();
+        if (!Array.isArray(checkin.dates) || !checkin.dates.includes(today)) {
+          renderCheckin();
+          if (showMessage) showToast('今天还没有签到');
+          return false;
+        }
+        checkin.dates = checkin.dates.filter((key) => key !== today);
+        const saved = saveCheckin();
+        renderCheckin();
+        if (showMessage) {
+          showToast(saved ? '今日签到已重置，可以重新签到' : '今日签到已重置，但浏览器存储失败', saved ? '' : 'error');
+        }
+        return true;
       }
 
       function loadActivity() {
@@ -7811,6 +7880,7 @@
         });
 
         $('#checkinBtn').addEventListener('click', doCheckin);
+        $('#checkinReset').addEventListener('click', () => resetTodayCheckin());
         $('#archiveSearch').addEventListener('input', (event) => {
           archiveFilter = event.target.value;
           renderHome();
@@ -8065,9 +8135,23 @@
         loadCheckin();
         loadActivity();
         seedActivityFromArchives();
+        let resetCheckinRequest = false;
+        try {
+          const params = new URLSearchParams(location.search);
+          if (params.get('reset-checkin') === '1') {
+            resetCheckinRequest = true;
+            resetTodayCheckin(false);
+            params.delete('reset-checkin');
+            const query = params.toString();
+            history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+          }
+        } catch (error) {
+          /* ignore malformed URLs / history restrictions */
+        }
         bindEvents();
         renderHome();
         showScreen('home');
+        if (resetCheckinRequest || checkinResetNotice) showToast('签到状态已刷新，可以重新签到');
       }
 
       init();
