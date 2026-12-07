@@ -2633,19 +2633,6 @@
       width: 100%;
     }
     .checkin-hint { color: var(--muted); font-size: .62rem; line-height: 1.5; text-align: right; }
-    .checkin-tier {
-      display: inline-flex;
-      align-items: center;
-      height: 20px;
-      padding: 0 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: .58rem;
-      font-weight: 800;
-      letter-spacing: .08em;
-    }
-    .checkin-tier.is-acg { background: var(--bg-soft); color: var(--gold); }
     .checkin-card.is-checked { border-color: var(--accent); }
     .checkin-card.is-checked .checkin-copy h2 { color: var(--accent); }
     .checkin-card.is-checked #checkinBtn {
@@ -2861,6 +2848,140 @@
       .checkin-action .btn { min-width: 0; flex: 1; }
       .activity-summary { font-size: .68rem; }
       .activity-note { font-size: .6rem; }
+    }
+
+    /* ---------- Ebbinghaus review recommendations ---------- */
+
+    .review-section { margin: 26px 0 0; }
+    .review-toggle {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 15px 18px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, var(--accent-soft), transparent 62%),
+        var(--panel);
+      color: var(--ink);
+      text-align: left;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .review-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .review-toggle.is-open { border-style: solid; border-color: var(--accent); }
+    .review-toggle-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .review-toggle-mark svg { width: 22px; height: 22px; }
+    .review-toggle-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+    .review-toggle-copy strong { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; }
+    .review-toggle-copy small { color: var(--muted); font-size: .7rem; line-height: 1.5; }
+    .review-toggle-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 82px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .66rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .review-toggle-arrow { color: var(--muted); transition: transform .2s ease; }
+    .review-toggle.is-open .review-toggle-arrow { transform: rotate(180deg); }
+    .review-panel { margin-top: 14px; animation: reviewIn .28s ease; }
+    .review-chart-card {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      padding: 20px 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+    .review-chart-copy { flex: 0 0 290px; min-width: 0; }
+    .review-chart-copy .eyebrow { margin-bottom: 4px; }
+    .review-chart-copy h3 { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
+    .review-chart-copy p:last-of-type { margin: 6px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.65; }
+    .review-chart-scroll-hint { display: none; margin-top: 6px; color: var(--gold); font-size: .64rem; }
+    .review-chart { flex: 1; min-width: 0; }
+    .review-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .review-chart-grid { stroke: var(--line); stroke-width: 1; opacity: .7; }
+    .review-chart-threshold { stroke: var(--gold); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: .8; }
+    .review-chart-curve { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .review-chart-area { fill: var(--accent); opacity: .07; }
+    .review-chart-label { fill: var(--muted); font-family: var(--sans); font-size: 10px; }
+    .review-chart-legend { fill: var(--muted); font-family: var(--sans); font-size: 9px; }
+    .review-point { fill: var(--accent); stroke: var(--panel-strong); stroke-width: 2; cursor: pointer; }
+    .review-point.is-due { fill: var(--danger); }
+    .review-point.is-today { fill: var(--gold); }
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; margin-top: 16px; }
+    .review-archive-card { min-height: 250px; cursor: default; }
+    .review-type {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    .review-type.is-due { background: var(--danger-soft); color: var(--danger); }
+    .review-type.is-today { background: var(--accent-soft); color: var(--accent); }
+    .review-type.is-new { background: var(--bg-soft); color: var(--gold); }
+    .review-retention { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .review-retention-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .68rem; }
+    .review-retention-line b { color: var(--ink); font-family: var(--serif); font-size: 1rem; font-weight: 600; }
+    .review-retention-track { height: 6px; margin-top: 7px; overflow: hidden; border-radius: 999px; background: var(--bg-soft); }
+    .review-retention-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--accent)); transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+    .review-archive-card.is-new .review-retention-track span { background: var(--line-strong); }
+    .review-empty {
+      grid-column: 1 / -1;
+      padding: 44px 20px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 18px;
+      background: var(--bg-soft);
+      color: var(--muted);
+      text-align: center;
+    }
+    .review-empty strong { display: block; margin-bottom: 4px; color: var(--ink-soft); font-size: .9rem; }
+    .review-note { margin: 12px 0 0; color: var(--muted); font-size: .64rem; line-height: 1.6; text-align: center; }
+    @keyframes reviewIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .review-toggle { align-items: flex-start; flex-wrap: wrap; }
+      .review-toggle-copy { flex-basis: calc(100% - 56px); }
+      .review-toggle-count { margin-left: 56px; order: 3; }
+      .review-toggle-arrow { order: 4; margin-left: auto; }
+      .review-chart-card { align-items: stretch; flex-direction: column; gap: 12px; padding: 18px; }
+      .review-chart-copy { flex-basis: auto; }
+      .review-chart { overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+      .review-chart svg { min-width: 620px; }
+      .review-chart-scroll-hint { display: inline-block; }
+      .review-grid { grid-template-columns: 1fr; }
+      .review-archive-card .card-action-group { width: 100%; flex-wrap: nowrap; }
+      .review-archive-card .card-action-group .btn { flex: 1; }
     }
 
     /* ---------- practice wordbook preview ---------- */
@@ -3213,12 +3334,11 @@
             <h2 id="checkinTitle">每日签到</h2>
             <p class="checkin-streak"><b id="checkinStreak">0</b><span>天连续签到</span><span class="checkin-divider">·</span><span>累计 <b id="checkinTotal">0</b> 天</span></p>
             <div class="checkin-quote" id="checkinQuote" aria-live="polite">
-              <p id="checkinQuoteText">今天签到后，抽一句来自 3A 大作或 ACG 作品的鼓励。</p>
+              <p id="checkinQuoteText">今天签到后，抽一句鼓励。</p>
               <span class="checkin-quote-source" id="checkinQuoteSource" hidden></span>
             </div>
           </div>
           <div class="checkin-action">
-            <span class="checkin-tier" id="checkinTier" hidden>3A</span>
             <button type="button" class="btn btn-primary" id="checkinBtn">签到</button>
             <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
           </div>
@@ -3270,6 +3390,36 @@
         </label>
       </div>
       <div class="archive-grid" id="archiveGrid"></div>
+
+      <section class="review-section" id="reviewSection">
+        <button type="button" class="review-toggle" id="reviewToggle" aria-expanded="false" aria-controls="reviewPanel">
+          <span class="review-toggle-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5c5 0 5 14 16 14"/>
+              <path d="M4 19h16"/>
+            </svg>
+          </span>
+          <span class="review-toggle-copy">
+            <strong>今日复习推荐</strong>
+            <small>按艾宾浩斯遗忘曲线，找出今天该复习或学习的词</small>
+          </span>
+          <span class="review-toggle-count" id="reviewToggleCount">0 个存档</span>
+          <span class="review-toggle-arrow" aria-hidden="true">↓</span>
+        </button>
+        <div class="review-panel" id="reviewPanel" hidden>
+          <div class="review-chart-card">
+            <div class="review-chart-copy">
+              <p class="eyebrow">Ebbinghaus Curve</p>
+              <h3>遗忘曲线</h3>
+              <p id="reviewChartSummary">学习后的记忆会随时间下降，在掉到复习线之前再看一遍，留存会更久。</p>
+              <span class="review-chart-scroll-hint">左右滑动查看完整曲线</span>
+            </div>
+            <div class="review-chart" id="reviewChart" aria-hidden="true"></div>
+          </div>
+          <div class="review-grid" id="reviewGrid"></div>
+          <p class="review-note" id="reviewNote">推荐只统计已经产生过听写 / 练习记录的存档；复习后会按最新结果重新计算。</p>
+        </div>
+      </section>
 
       <footer class="home-footer">
         <span>数据保存在当前浏览器 · 建议定期导出备份</span>
@@ -3749,6 +3899,8 @@
       let archiveDrag = null;
       let checkin = { dates: [] };
       let activity = {};
+      let reviewRecommendations = [];
+      let reviewOpen = false;
       let storageOK = true;
       let currentScreen = 'home';
       let editorMode = 'new';
@@ -4283,14 +4435,10 @@
         $('#checkinTotal').textContent = String(checkin.dates.length);
         $('#checkinQuoteText').textContent = quote
           ? quote.text
-          : '今天签到后，抽一句来自 3A 大作或 ACG 作品的鼓励。';
+          : '今天签到后，抽一句鼓励。';
         const source = $('#checkinQuoteSource');
         source.hidden = !quote;
         source.textContent = quote ? '—— ' + quote.source : '';
-        const tier = $('#checkinTier');
-        tier.hidden = !quote;
-        tier.textContent = quote ? (quote.tier === 'aaa' ? '3A' : 'ACG') : '';
-        tier.classList.toggle('is-acg', Boolean(quote && quote.tier === 'acg'));
         const button = $('#checkinBtn');
         button.disabled = hasToday;
         button.textContent = hasToday ? '今日已签到 ✓' : '签到';
@@ -4453,6 +4601,198 @@
             scroller.scrollLeft = scroller.scrollWidth;
           });
         }
+      }
+
+      function buildReviewRecommendations() {
+        const now = Date.now();
+        const todayKey = todayStamp();
+        const recommendations = [];
+        for (const archive of archives) {
+          if (!archive.words.length) continue;
+          const due = [];
+          const today = [];
+          const unseen = [];
+          for (const word of archive.words) {
+            if (!word.lastSeen) {
+              unseen.push({ word, retention: 0, days: null, stability: null });
+              continue;
+            }
+            const last = Date.parse(word.lastSeen);
+            if (Number.isNaN(last)) {
+              unseen.push({ word, retention: 0, days: null, stability: null });
+              continue;
+            }
+            const days = Math.max(0, (now - last) / 86400000);
+            const correct = Math.max(0, Number(word.correct) || 0);
+            const wrong = Math.max(0, Number(word.wrong) || 0);
+            let stability = Math.max(0.55, 1.05 + correct * 0.85 - wrong * 0.22);
+            if (word.lastResult === 'wrong') stability *= 0.55;
+            let retention = Math.exp(-days / stability);
+            // 今天刚写错的词应该立刻再见一次。
+            if (word.lastResult === 'wrong') retention = Math.min(retention, 0.55);
+            const item = { word, retention, days, stability };
+            if (retention < 0.76) due.push(item);
+            else if (localDateKey(new Date(last)) === todayKey) today.push(item);
+          }
+          let type = '';
+          let pool = [];
+          if (due.length) {
+            type = 'due';
+            pool = due;
+          } else if (today.length) {
+            type = 'today';
+            pool = today;
+          } else if (unseen.length) {
+            type = 'new';
+            pool = unseen;
+          }
+          if (!type) continue;
+          const limit = type === 'due' ? 30 : type === 'today' ? 24 : 20;
+          const items = pool.slice(0, limit);
+          const seenItems = items.filter((item) => Number.isFinite(item.days));
+          const avgRetention = seenItems.length
+            ? seenItems.reduce((sum, item) => sum + item.retention, 0) / seenItems.length
+            : 0;
+          const avgStability = seenItems.length
+            ? seenItems.reduce((sum, item) => sum + item.stability, 0) / seenItems.length
+            : 1.5;
+          const avgDays = seenItems.length
+            ? seenItems.reduce((sum, item) => sum + item.days, 0) / seenItems.length
+            : 0;
+          recommendations.push({
+            archive,
+            type,
+            items,
+            words: items.map((item) => item.word),
+            avgRetention,
+            avgStability,
+            avgDays,
+            dueCount: due.length,
+            todayCount: today.length,
+            unseenCount: unseen.length,
+            totalWords: archive.words.length
+          });
+        }
+        const priority = { due: 0, today: 1, new: 2 };
+        recommendations.sort((a, b) => {
+          if (priority[a.type] !== priority[b.type]) return priority[a.type] - priority[b.type];
+          if (a.type === 'due') return a.avgRetention - b.avgRetention;
+          return archiveSortTime(b.archive) - archiveSortTime(a.archive);
+        });
+        return recommendations.slice(0, 3);
+      }
+
+      function renderReviewChart(recommendations) {
+        const container = $('#reviewChart');
+        if (!container) return;
+        const chartItems = recommendations.flatMap((rec) => rec.items.filter((item) => Number.isFinite(item.days)));
+        const avgStability = chartItems.length
+          ? chartItems.reduce((sum, item) => sum + item.stability, 0) / chartItems.length
+          : 1.5;
+        const maxItemDays = chartItems.length ? Math.max(...chartItems.map((item) => item.days)) : 0;
+        const maxDays = Math.max(14, Math.ceil(maxItemDays * 1.2));
+        const W = 720;
+        const H = 220;
+        const left = 44;
+        const right = 18;
+        const top = 16;
+        const bottom = 30;
+        const innerW = W - left - right;
+        const innerH = H - top - bottom;
+        const x = (day) => left + (day / maxDays) * innerW;
+        const y = (retention) => top + (1 - retention) * innerH;
+        const curvePoints = [];
+        for (let i = 0; i <= 90; i++) {
+          const day = (maxDays * i) / 90;
+          curvePoints.push([x(day), y(Math.exp(-day / avgStability))]);
+        }
+        const curve = curvePoints.map(([px, py], index) => (index ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1)).join(' ');
+        const area = 'M' + x(0).toFixed(1) + ',' + y(0).toFixed(1) + ' L' + curvePoints.map(([px, py]) => px.toFixed(1) + ',' + py.toFixed(1)).join(' L') + ' L' + x(maxDays).toFixed(1) + ',' + y(0).toFixed(1) + ' Z';
+        const grid = [0, 0.25, 0.5, 0.75, 1].map((value) => (
+          '<line class="review-chart-grid" x1="' + left + '" y1="' + y(value).toFixed(1) + '" x2="' + (W - right) + '" y2="' + y(value).toFixed(1) + '"/>'
+          + '<text class="review-chart-label" x="' + (left - 8) + '" y="' + (y(value) + 3).toFixed(1) + '" text-anchor="end">' + Math.round(value * 100) + '%</text>'
+        )).join('');
+        const xTicks = [0, 0.25, 0.5, 0.75, 1].map((value) => {
+          const day = maxDays * value;
+          return '<line class="review-chart-grid" x1="' + x(day).toFixed(1) + '" y1="' + top + '" x2="' + x(day).toFixed(1) + '" y2="' + (H - bottom) + '"/>'
+            + '<text class="review-chart-label" x="' + x(day).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + Math.round(day) + '天</text>';
+        }).join('');
+        const points = recommendations
+          .filter((rec) => rec.type !== 'new' && rec.avgRetention > 0)
+          .map((rec) => {
+            const px = x(rec.avgDays);
+            const py = y(Math.min(1, Math.max(0, rec.avgRetention)));
+            const percent = Math.round(rec.avgRetention * 100);
+            return '<circle class="review-point is-' + rec.type + '" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.5"><title>'
+              + escapeHtml(rec.archive.name) + ' · ' + percent + '% 留存</title></circle>';
+          }).join('');
+        const thresholdY = y(0.76);
+        container.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'
+          + grid + xTicks
+          + '<path class="review-chart-area" d="' + area + '"/>'
+          + '<path class="review-chart-curve" d="' + curve + '"/>'
+          + '<line class="review-chart-threshold" x1="' + left + '" y1="' + thresholdY.toFixed(1) + '" x2="' + (W - right) + '" y2="' + thresholdY.toFixed(1) + '"/>'
+          + '<text class="review-chart-legend" x="' + (W - right) + '" y="' + (thresholdY - 6).toFixed(1) + '" text-anchor="end">复习线 76%</text>'
+          + points
+          + '<text class="review-chart-legend" x="' + left + '" y="' + (H - 1) + '">学习后天数 · 曲线按推荐词平均记忆强度绘制</text>'
+          + '</svg>';
+      }
+
+      function renderReviewCard(rec, index) {
+        const archive = rec.archive;
+        const safeId = escapeHtml(archive.id);
+        const safeName = escapeHtml(archive.name);
+        const labels = { due: '到期复习', today: '今日巩固', new: '今日新学' };
+        const label = labels[rec.type] || '推荐';
+        const percent = rec.type === 'new' ? null : Math.round(rec.avgRetention * 100);
+        const cardClass = 'archive-card review-archive-card' + (rec.type === 'new' ? ' is-new' : '');
+        const bar = rec.type === 'new'
+          ? '<div class="review-retention-line"><span>新词学习</span><b>—</b></div><div class="review-retention-track"><span style="width:0%"></span></div>'
+          : '<div class="review-retention-line"><span>平均记忆留存</span><b>' + percent + '%</b></div><div class="review-retention-track"><span style="width:' + percent + '%"></span></div>';
+        const actionLabel = rec.type === 'new' ? '学习' : '听写';
+        return '<article class="' + cardClass + '" data-review-id="' + safeId + '" aria-label="' + escapeHtml(label + ' ' + archive.name) + '">'
+          + '<div class="card-head"><span class="card-index">R' + String(index + 1).padStart(2, '0') + '</span><span class="review-type is-' + rec.type + '">' + label + '</span></div>'
+          + '<h3 class="card-title">' + safeName + '</h3>'
+          + '<p class="card-meta">推荐 ' + rec.words.length + ' 个词 · 存档共 ' + rec.totalWords + ' 个词</p>'
+          + '<div class="card-metrics"><span><b>' + rec.dueCount + '</b> 到期</span><span><b>' + rec.unseenCount + '</b> 新词</span><span><b>' + rec.todayCount + '</b> 今日已学</span></div>'
+          + '<div class="review-retention">' + bar + '</div>'
+          + '<div class="card-actions"><div class="card-action-group">'
+          + '<button type="button" class="btn btn-primary" data-review-action="dictate" data-review-id="' + safeId + '">' + actionLabel + ' (' + rec.words.length + ') ' + icons.arrow + '</button>'
+          + '<button type="button" class="btn btn-ghost" data-review-action="practice" data-review-id="' + safeId + '">练习 (' + rec.words.length + ')</button>'
+          + '</div></div>'
+          + '</article>';
+      }
+
+      function renderReviewSection() {
+        const section = $('#reviewSection');
+        if (!section) return;
+        reviewRecommendations = archives.length ? buildReviewRecommendations() : [];
+        section.hidden = archives.length === 0;
+        const toggle = $('#reviewToggle');
+        const panel = $('#reviewPanel');
+        const count = reviewRecommendations.length
+          ? reviewRecommendations.length + ' 个存档'
+          : '暂无推荐';
+        $('#reviewToggleCount').textContent = count;
+        toggle.classList.toggle('is-open', reviewOpen);
+        toggle.setAttribute('aria-expanded', reviewOpen ? 'true' : 'false');
+        panel.hidden = !reviewOpen;
+        if (!reviewOpen) return;
+        const totalWords = reviewRecommendations.reduce((sum, rec) => sum + rec.words.length, 0);
+        const hasHistory = reviewRecommendations.some((rec) => rec.items.some((item) => Number.isFinite(item.days)));
+        $('#reviewChartSummary').textContent = !reviewRecommendations.length
+          ? '学习后的记忆会随时间下降；完成听写或练习后，这里会按遗忘曲线给出复习提醒。'
+          : hasHistory
+            ? '已筛出 ' + reviewRecommendations.length + ' 个存档、' + totalWords + ' 个推荐词。曲线按推荐词的平均记忆强度绘制，圆点是各存档当前的平均留存。'
+            : '本次推荐以新词为主；完成首次听写或练习后，曲线会开始标出各存档的记忆留存。';
+        renderReviewChart(reviewRecommendations);
+        const grid = $('#reviewGrid');
+        grid.innerHTML = reviewRecommendations.length
+          ? reviewRecommendations.map((rec, index) => renderReviewCard(rec, index)).join('')
+          : '<div class="review-empty"><strong>今天没有到期的复习词</strong><span>继续新的学习，或者等记忆留存下降后再回来看看。</span></div>';
+        $('#reviewNote').textContent = reviewRecommendations.length
+          ? '推荐会结合待复习词、今日已学和未学新词；听写后会按最新结果重新计算，练习模式可先熟悉发音。'
+          : '完成听写后，或添加新的存档后再回来看看。';
       }
 
       async function lookupBatch(words) {
@@ -4670,6 +5010,7 @@
         $('#exportBtn').disabled = archives.length === 0;
         renderCheckin();
         renderActivityHeatmap();
+        renderReviewSection();
       }
 
       function renderArchiveCard(archive, index, matchedText = '') {
@@ -6295,15 +6636,19 @@
         renderSetupDefinitions(archive);
       }
 
-      function beginBrowse(archive, startIndex = 0) {
+      function beginBrowse(archive, startIndex = 0, words = null) {
         if (!archive || !archive.words.length) return;
+        const sourceWords = Array.isArray(words) && words.length
+          ? words.filter((word) => archive.words.includes(word))
+          : archive.words;
+        if (!sourceWords.length) return;
         cancelPlayback();
         cancelBrowseAuto();
         session = null;
-        const safeIndex = Math.max(0, Math.min(Number(startIndex) || 0, archive.words.length - 1));
+        const safeIndex = Math.max(0, Math.min(Number(startIndex) || 0, sourceWords.length - 1));
         browseSession = {
           archiveId: archive.id,
-          words: archive.words.slice(),
+          words: sourceWords.slice(),
           index: safeIndex,
           visited: new Set()
         };
@@ -6400,8 +6745,9 @@
 
       function renderBrowseRail(archive) {
         if (!archive || !browseSession) return;
-        $('#railCount').textContent = archive.words.length;
-        $('#wordRail').innerHTML = archive.words.map((word, index) => {
+        const words = browseSession.words;
+        $('#railCount').textContent = words.length;
+        $('#wordRail').innerHTML = words.map((word, index) => {
           const classes = ['rail-item'];
           if (index === browseSession.index) classes.push('active');
           if (browseSession.visited.has(index)) classes.push('visited');
@@ -6413,10 +6759,12 @@
         if (active && typeof active.scrollIntoView === 'function') {
           active.scrollIntoView({ block: 'nearest', inline: 'center' });
         }
-        const defs = definitionStats(archive);
-        $('#railDefsStatus').textContent = defs.hydrating ? '释义补全中…' : '释义 ' + defs.withDefs + '/' + defs.total;
+        const total = words.length;
+        const withDefs = words.filter(hasDefs).length;
+        const hydrating = hydratingArchives.has(archive.id);
+        $('#railDefsStatus').textContent = hydrating ? '释义补全中…' : '释义 ' + withDefs + '/' + total;
         const hydrate = $('#railHydrate');
-        hydrate.hidden = defs.missing === 0 || defs.hydrating;
+        hydrate.hidden = total - withDefs === 0 || hydrating;
         hydrate.textContent = (defsServiceState === 'unavailable' || defsServiceState === 'offline') ? '重试' : '补全释义';
       }
 
@@ -6564,9 +6912,15 @@
         const context = wordbookContext;
         const safeIndex = Math.max(0, Math.min(Number(index) || 0, archive.words.length - 1));
         if (context && context.from === 'browse' && browseSession && browseSession.archiveId === archive.id) {
+          const targetWord = archive.words[safeIndex];
+          const subsetIndex = browseSession.words.indexOf(targetWord);
           wordbookContext = null;
-          showScreen('browse');
-          browseSelect(safeIndex);
+          if (subsetIndex >= 0) {
+            showScreen('browse');
+            browseSelect(subsetIndex);
+          } else {
+            beginBrowse(archive, safeIndex);
+          }
           return;
         }
         if (context && context.from === 'setup') {
@@ -7477,6 +7831,31 @@
         window.addEventListener('pointermove', onArchivePointerMove);
         window.addEventListener('pointerup', onArchivePointerUp);
         window.addEventListener('pointercancel', onArchivePointerCancel);
+        $('#reviewToggle').addEventListener('click', () => {
+          reviewOpen = !reviewOpen;
+          renderReviewSection();
+          if (reviewOpen) {
+            const section = $('#reviewSection');
+            if (section) {
+              setTimeout(() => {
+                section.scrollIntoView({ behavior: composerReducedMotion ? 'auto' : 'smooth', block: 'start' });
+              }, 40);
+            }
+          }
+        });
+        $('#reviewGrid').addEventListener('click', (event) => {
+          const button = event.target.closest('[data-review-action]');
+          if (!button) return;
+          const rec = reviewRecommendations.find((item) => item.archive.id === button.dataset.reviewId);
+          if (!rec) return;
+          const words = rec.words.filter((word) => rec.archive.words.includes(word));
+          if (!words.length) {
+            showToast('这个推荐暂时没有可练习的单词', 'error');
+            return;
+          }
+          if (button.dataset.reviewAction === 'dictate') beginSession(rec.archive, words);
+          else beginBrowse(rec.archive, 0, words);
+        });
 
         $('#editorBack').addEventListener('click', goHome);
         $('#saveArchive').addEventListener('click', saveEditor);
