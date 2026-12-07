@@ -2632,19 +2632,7 @@
       gap: 7px 12px;
       width: 100%;
     }
-    .checkin-subactions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
     .checkin-hint { color: var(--muted); font-size: .62rem; line-height: 1.5; text-align: right; }
-    .checkin-reset {
-      padding: 3px 0;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: .6rem;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      transition: color .18s ease;
-    }
-    .checkin-reset:hover { color: var(--danger); }
     .checkin-card.is-checked { border-color: var(--accent); }
     .checkin-card.is-checked .checkin-copy h2 { color: var(--accent); }
     .checkin-card.is-checked #checkinBtn {
@@ -3352,10 +3340,7 @@
           </div>
           <div class="checkin-action">
             <button type="button" class="btn btn-primary" id="checkinBtn">签到</button>
-            <div class="checkin-subactions">
-              <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
-              <button type="button" class="checkin-reset" id="checkinReset" hidden>重置今日签到</button>
-            </div>
+            <span class="checkin-hint" id="checkinHint">每天一次 · 连续签到更有成就感</span>
           </div>
         </section>
 
@@ -4466,9 +4451,9 @@
         const acg = ENCOURAGEMENTS.filter((item) => item.tier === 'acg');
         if (!aaa.length && !acg.length) return null;
         const hash = hashString(dateKey + '|' + streak + '|' + draw);
-        // 3A 优先：约 80% 抽到 3A；首次签到和连续 7 天时强制 3A。
+        // 3A : 二次元/经典作品 = 67 : 33；首次签到和连续 7 天时强制 3A。
         const forceAaa = streak === 1 || (streak > 0 && streak % 7 === 0);
-        const useAcg = !forceAaa && acg.length > 0 && hash % 5 === 0;
+        const useAcg = !forceAaa && acg.length > 0 && (hash % 100) < 33;
         const pool = useAcg ? acg : (aaa.length ? aaa : acg);
         return pool[Math.floor(hash / 5) % pool.length] || null;
       }
@@ -4493,8 +4478,6 @@
         button.disabled = hasToday;
         button.textContent = hasToday ? '今日已签到 ✓' : '签到';
         $('#checkinHint').textContent = hasToday ? '明天再来' : '每天一次 · 连续签到更有成就感';
-        const reset = $('#checkinReset');
-        if (reset) reset.hidden = !hasToday;
         card.classList.toggle('is-checked', hasToday);
         if (celebrate) {
           card.classList.remove('is-celebrating');
@@ -7880,7 +7863,6 @@
         });
 
         $('#checkinBtn').addEventListener('click', doCheckin);
-        $('#checkinReset').addEventListener('click', () => resetTodayCheckin());
         $('#archiveSearch').addEventListener('input', (event) => {
           archiveFilter = event.target.value;
           renderHome();
