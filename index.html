@@ -2620,7 +2620,7 @@
       font-style: italic;
       line-height: 1.65;
     }
-    .checkin-quote-source { display: block; margin-top: 3px; color: var(--muted); font-size: .66rem; }
+
     .checkin-action {
       position: relative;
       z-index: 1;
@@ -3333,9 +3333,8 @@
             <p class="eyebrow">Daily Check-in</p>
             <h2 id="checkinTitle">每日签到</h2>
             <p class="checkin-streak"><b id="checkinStreak">0</b><span>天连续签到</span><span class="checkin-divider">·</span><span>累计 <b id="checkinTotal">0</b> 天</span></p>
-            <div class="checkin-quote" id="checkinQuote" aria-live="polite">
-              <p id="checkinQuoteText">今天签到后，抽一句鼓励。</p>
-              <span class="checkin-quote-source" id="checkinQuoteSource" hidden></span>
+            <div class="checkin-quote" id="checkinQuote" aria-live="polite" hidden>
+              <p id="checkinQuoteText"></p>
             </div>
           </div>
           <div class="checkin-action">
@@ -3844,48 +3843,55 @@
         aux: '助动词', abbr: '缩写', phr: '短语'
       };
 
-      // 中文为学习用途的意译 / 改编，出处标注在签到卡里。
-      const ENCOURAGEMENTS = [
-        { tier: 'aaa', text: '别道歉，去变强。', source: '《God of War》· 奎托斯' },
-        { tier: 'aaa', text: '别放弃，别让自己变成活尸。', source: '《Dark Souls》· 不死人的箴言' },
-        { tier: 'aaa', text: '起来吧，褪色者。前方还有赐福在等你。', source: '《Elden Ring》· 赐福指引' },
-        { tier: 'aaa', text: '犹豫就会败北。', source: '《Sekiro》· 苇名一心' },
-        { tier: 'aaa', text: '完成这场战斗。', source: '《Halo 3》· 士官长' },
-        { tier: 'aaa', text: 'Keep on keeping on. 继续坚持，继续前进。', source: '《Death Stranding》· 山姆' },
-        { tier: 'aaa', text: '撕裂，撕碎，直到一切结束。', source: '《DOOM Eternal》· 毁灭战士' },
-        { tier: 'aaa', text: '醒醒，武士。我们还有一座城市要烧。', source: '《Cyberpunk 2077》· 杰克' },
-        { tier: 'aaa', text: '在错误的时间出现在正确的地方，也能改变世界。', source: '《Half-Life 2》· G-Man' },
-        { tier: 'aaa', text: '龙裔，命运在等你。', source: '《The Elder Scrolls V: Skyrim》· 灰胡子' },
-        { tier: 'aaa', text: '过去无法改变，我们只能继续向前。', source: '《Red Dead Redemption 2》· 亚瑟·摩根' },
-        { tier: 'aaa', text: '坚持下去，活下去。', source: '《The Last of Us》· 艾莉' },
-        { tier: 'aaa', text: '猎人，就该去狩猎。', source: '《Bloodborne》· 猎人箴言' },
-        { tier: 'aaa', text: '这个世界永远需要更多英雄。', source: '《Overwatch》· 温斯顿' },
-        { tier: 'aaa', text: '愿你永远行走在水晶的光芒之中。', source: '《Final Fantasy XIV》· 海德林' },
-        { tier: 'aaa', text: '愿众神看顾你的战斗，朋友。', source: '《The Elder Scrolls V: Skyrim》· 天际守卫' },
-        { tier: 'aaa', text: '赞美太阳！', source: '《Dark Souls》· 索拉尔' },
-        { tier: 'aaa', text: '因为能做到，所以必须去做。', source: '《Portal 2》· Cave Johnson' },
-        { tier: 'aaa', text: '一个人走太危险了，拿着这个。', source: '《The Legend of Zelda》· 洞窟老人' },
-        { tier: 'aaa', text: '出发吧！', source: '《Super Mario》· 马里奥' },
-        { tier: 'acg', text: '球还没有落地，比赛就还没有结束。', source: '《排球少年！！》· 乌养系心' },
-        { tier: 'acg', text: '现在放弃的话，比赛就结束了。', source: '《灌篮高手》· 安西教练' },
-        { tier: 'acg', text: '说到做到，这就是我的忍道。', source: '《火影忍者》· 漩涡鸣人' },
-        { tier: 'acg', text: 'Plus Ultra！——超越极限。', source: '《我的英雄学院》· 雄英高中' },
-        { tier: 'acg', text: '相信你自己，不是我相信着的你，而是你相信着的你自己。', source: '《天元突破红莲螺岩》· 卡米那' },
-        { tier: 'acg', text: '这就是命运石之门的选择。', source: '《命运石之门》· 冈部伦太郎' },
-        { tier: 'acg', text: '从零开始吧。今天也可以重新来过。', source: '《Re:从零开始的异世界生活》· 菜月昴' },
-        { tier: 'acg', text: '人类皆强大。', source: '《Fate/Grand Order》' },
-        { tier: 'acg', text: '不能逃避，不能逃避，不能逃避。', source: '《新世纪福音战士》· 碇真嗣' },
-        { tier: 'acg', text: '人生很长，慢慢来也没关系。', source: '《葬送的芙莉莲》· 芙莉莲' },
-        { tier: 'acg', text: '我是要成为海贼王的男人！', source: '《One Piece》· 蒙奇·D·路飞' },
-        { tier: 'acg', text: '绝对没问题的！', source: '《魔卡少女樱》· 木之本樱' },
-        { tier: 'acg', text: '活下去。', source: '《Code Geass》· 鲁路修' },
-        { tier: 'acg', text: '向着星辰与深渊。', source: '《原神》· 冒险家协会' },
-        { tier: 'acg', text: '愿此行，终抵群星。', source: '《崩坏：星穹铁道》' },
-        { tier: 'acg', text: '无论如何都要活下去。', source: '《鬼灭之刃》· 灶门炭治郎' },
-        { tier: 'acg', text: '这个世界没有偶然，只有必然。', source: '《刀剑神域》· 茅场晶彦' },
-        { tier: 'acg', text: '只要还活着，总会有好事发生。', source: '《银魂》· 坂田银时' },
-        { tier: 'acg', text: '慢慢来，也是一种前进。', source: '《Persona 5》· 摩尔加纳' },
-        { tier: 'acg', text: '保持决心。', source: '《Undertale》' }
+      // 签到后显示的中文意译 / 改编文案。
+      const SIGNIN_MESSAGES = [
+        { tier: 'aaa', text: '别道歉，去变强。' },
+        { tier: 'aaa', text: '别放弃，别让自己变成活尸。' },
+        { tier: 'aaa', text: '起来吧，褪色者。前方还有赐福在等你。' },
+        { tier: 'aaa', text: '犹豫就会败北。' },
+        { tier: 'aaa', text: '完成这场战斗。' },
+        { tier: 'aaa', text: 'Keep on keeping on. 继续坚持，继续前进。' },
+        { tier: 'aaa', text: '撕裂，撕碎，直到一切结束。' },
+        { tier: 'aaa', text: '醒醒，武士。我们还有一座城市要烧。' },
+        { tier: 'aaa', text: '在错误的时间出现在正确的地方，也能改变世界。' },
+        { tier: 'aaa', text: '龙裔，命运在等你。' },
+        { tier: 'aaa', text: '过去无法改变，我们只能继续向前。' },
+        { tier: 'aaa', text: '坚持下去，活下去。' },
+        { tier: 'aaa', text: '猎人，就该去狩猎。' },
+        { tier: 'aaa', text: '这个世界永远需要更多英雄。' },
+        { tier: 'aaa', text: '愿你永远行走在水晶的光芒之中。' },
+        { tier: 'aaa', text: '愿众神看顾你的战斗，朋友。' },
+        { tier: 'aaa', text: '赞美太阳！' },
+        { tier: 'aaa', text: '因为能做到，所以必须去做。' },
+        { tier: 'aaa', text: '一个人走太危险了，拿着这个。' },
+        { tier: 'aaa', text: '出发吧！' },
+        { tier: 'other', text: '球还没有落地，比赛就还没有结束。' },
+        { tier: 'other', text: '现在放弃的话，比赛就结束了。' },
+        { tier: 'other', text: '说到做到，这就是我的忍道。' },
+        { tier: 'other', text: 'Plus Ultra！——超越极限。' },
+        { tier: 'other', text: '相信你自己，不是我相信着的你，而是你相信着的你自己。' },
+        { tier: 'other', text: '这就是命运石之门的选择。' },
+        { tier: 'other', text: '从零开始吧。今天也可以重新来过。' },
+        { tier: 'other', text: '人类皆强大。' },
+        { tier: 'other', text: '不能逃避，不能逃避，不能逃避。' },
+        { tier: 'other', text: '人生很长，慢慢来也没关系。' },
+        { tier: 'other', text: '我是要成为海贼王的男人！' },
+        { tier: 'other', text: '绝对没问题的！' },
+        { tier: 'other', text: '活下去。' },
+        { tier: 'other', text: '向着星辰与深渊。' },
+        { tier: 'other', text: '愿此行，终抵群星。' },
+        { tier: 'other', text: '无论如何都要活下去。' },
+        { tier: 'other', text: '这个世界没有偶然，只有必然。' },
+        { tier: 'other', text: '只要还活着，总会有好事发生。' },
+        { tier: 'other', text: '慢慢来，也是一种前进。' },
+        { tier: 'other', text: '保持决心。' },
+        { tier: 'other', text: '你充满了决心。' },
+        { tier: 'other', text: '死亡只是下一次尝试的开始。' },
+        { tier: 'other', text: '在黑暗中继续前行。' },
+        { tier: 'other', text: '深呼吸，一步一步来。' },
+        { tier: 'other', text: '再来一次。' },
+        { tier: 'other', text: '明天会更好。' },
+        { tier: 'other', text: '光会指引你。' }
       ];
 
       const $ = (selector, root = document) => root.querySelector(selector);
@@ -4446,15 +4452,15 @@
         return streak;
       }
 
-      function pickEncouragement(dateKey, streak, draw = 0) {
-        const aaa = ENCOURAGEMENTS.filter((item) => item.tier === 'aaa');
-        const acg = ENCOURAGEMENTS.filter((item) => item.tier === 'acg');
-        if (!aaa.length && !acg.length) return null;
+      function pickSigninMessage(dateKey, streak, draw = 0) {
+        const aaa = SIGNIN_MESSAGES.filter((item) => item.tier === 'aaa');
+        const other = SIGNIN_MESSAGES.filter((item) => item.tier === 'other');
+        if (!aaa.length && !other.length) return null;
         const hash = hashString(dateKey + '|' + streak + '|' + draw);
-        // 3A : 二次元/经典作品 = 67 : 33；首次签到和连续 7 天时强制 3A。
+        // 3A : 其他作品 = 67 : 33；首次签到和连续 7 天时强制 3A。
         const forceAaa = streak === 1 || (streak > 0 && streak % 7 === 0);
-        const useAcg = !forceAaa && acg.length > 0 && (hash % 100) < 33;
-        const pool = useAcg ? acg : (aaa.length ? aaa : acg);
+        const useOther = !forceAaa && other.length > 0 && (hash % 100) < 33;
+        const pool = useOther ? other : (aaa.length ? aaa : other);
         return pool[Math.floor(hash / 5) % pool.length] || null;
       }
 
@@ -4465,15 +4471,12 @@
         const dates = new Set(checkin.dates || []);
         const hasToday = dates.has(today);
         const streak = calculateCheckinStreak(dates, today);
-        const quote = hasToday ? pickEncouragement(today, streak, checkin.draw || 0) : null;
+        const quote = hasToday ? pickSigninMessage(today, streak, checkin.draw || 0) : null;
         $('#checkinStreak').textContent = String(streak);
         $('#checkinTotal').textContent = String(checkin.dates.length);
-        $('#checkinQuoteText').textContent = quote
-          ? quote.text
-          : '今天签到后，抽一句鼓励。';
-        const source = $('#checkinQuoteSource');
-        source.hidden = !quote;
-        source.textContent = quote ? '—— ' + quote.source : '';
+        const quoteBox = $('#checkinQuote');
+        if (quoteBox) quoteBox.hidden = !quote;
+        $('#checkinQuoteText').textContent = quote ? quote.text : '';
         const button = $('#checkinBtn');
         button.disabled = hasToday;
         button.textContent = hasToday ? '今日已签到 ✓' : '签到';
