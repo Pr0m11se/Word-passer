@@ -42,6 +42,16 @@ python3 server.py --port 8787
 
 直接双击 `index.html` 也能打开听写和练习，但释义服务不可用；部分浏览器还会限制 `file://` 下的本地存储。推荐始终用 `start.sh`。
 
+### 从 Win+Space / Mod+Space 菜单启动
+
+Linux 桌面运行一次：
+
+```bash
+./install-launcher.sh
+```
+
+之后在 Win+Space / Mod+Space 的启动器里搜索 **Word-passer** 或 **听写存档** 即可启动。启动器会自动复用已运行的服务，必要时在后台启动 `server.py` 并打开浏览器。
+
 ## 使用说明
 
 ### 主界面
@@ -167,9 +177,12 @@ python3 server.py --port 8787 --host 0.0.0.0
 
 ```text
 Word-passer/
-├── index.html   # 前端应用：HTML + CSS + JavaScript
-├── server.py    # 本地静态服务器 + 有道释义代理缓存
-├── start.sh     # 启动脚本
+├── index.html            # 前端应用：HTML + CSS + JavaScript
+├── server.py             # 本地静态服务器 + 有道释义代理缓存
+├── start.sh              # 终端启动脚本
+├── launch.sh             # 桌面启动器用的后台启动脚本
+├── install-launcher.sh   # 安装 Win+Space / Mod+Space 启动项
+├── icon.svg              # 桌面图标
 ├── README.md
 └── .gitignore
 ```
