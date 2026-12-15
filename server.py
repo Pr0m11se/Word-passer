@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 import webbrowser
 import cloud
+import textbook
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -260,7 +261,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):  # noqa: N802 - stdlib signature
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/health":
-            self.send_json({"ok": True, "source": SOURCE_NAME})
+            self.send_json({"ok": True, "source": SOURCE_NAME, "ocr": os.name == "nt"})
             return
         if parsed.path == "/api/lookup":
             params = urllib.parse.parse_qs(parsed.query)
@@ -282,16 +283,22 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802 - stdlib signature
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/cloud":
+        if parsed.path in ("/api/cloud", "/api/textbook"):
+            is_image = parsed.path == "/api/textbook"
             host = self.headers.get("Host")
             port = self.server.server_port
             if (host not in (f"127.0.0.1:{port}", f"localhost:{port}")
                     or self.headers.get("Origin") != f"http://{host}"
-                    or self.headers.get_content_type() != "application/json"):
+                    or self.headers.get_content_type() != ("image/png" if is_image else "application/json")):
                 self.send_json({"error": "请通过本机启动器打开页面。"}, 403)
                 return
             try:
                 size = int(self.headers.get("Content-Length", 0))
+                if is_image:
+                    if not 0 < size <= textbook.MAX_BYTES:
+                        raise ValueError("图片过大，请截取词表区域。")
+                    self.send_json({"words": textbook.recognize(self.rfile.read(size))})
+                    return
                 if not 0 < size <= cloud.LIMIT:
                     raise ValueError("存档大小无效或超过 16 MB。")
                 request = json.loads(self.rfile.read(size))

@@ -2000,6 +2000,57 @@
     .stage-help.is-warn { color: var(--danger); }
     .stage-help.is-ok { color: var(--accent); }
 
+    .btn.photo-trigger { margin-top: 18px; padding: 6px 12px; font-size: .76rem; color: var(--muted); }
+    .composer-stage.is-dropping { outline: 2px dashed var(--accent); outline-offset: -8px; }
+    .dialog.photo-dialog { width: min(940px, calc(100% - 32px)); padding: 24px; }
+    .photo-review {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      height: clamp(230px, 52vh, 550px);
+      margin-top: 18px;
+    }
+    .photo-page, .photo-words {
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-strong);
+    }
+    .photo-page { background: var(--bg-soft); }
+    .photo-page canvas { display: block; width: 100%; cursor: zoom-in; }
+    .photo-page canvas.zoomed { width: 200%; cursor: zoom-out; }
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: .8rem;
+    }
+    .photo-row input[type=checkbox] { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+    .photo-row input[type=text] {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      border-radius: 5px;
+      padding: 4px;
+      background: transparent;
+      font: 1.05rem var(--serif);
+    }
+    .photo-row input[type=text]:hover, .photo-row input[type=text]:focus { background: var(--accent-soft); }
+    .photo-row small { color: var(--gold); }
+    .photo-row.is-skipped input[type=text] { color: var(--muted); }
+    .photo-all { position: sticky; top: 0; background: var(--bg-soft); font-weight: 600; cursor: pointer; }
+    .photo-dialog .dialog-actions { flex-wrap: wrap; margin-top: 18px; }
+    .photo-dialog .dialog-actions #photoRetry { margin-right: auto; }
+    @media (max-width: 650px) {
+      .dialog.photo-dialog { padding: 16px; }
+      .photo-review { grid-template-columns: 1fr; grid-template-rows: 36% 1fr; gap: 10px; height: 55vh; }
+      .photo-dialog .btn { padding: 8px 11px; font-size: .8rem; }
+    }
+
     .stage-footer {
       position: relative;
       z-index: 2;
@@ -3472,6 +3523,14 @@
               </div>
               <div class="stage-preview" id="stagePreview" hidden aria-live="polite"></div>
               <p class="stage-help" id="stageHelp">输入一个单词或短语，按 Enter 收进词库</p>
+              <button class="btn btn-ghost photo-trigger" type="button" id="photoPick" hidden
+                      title="选择图片，或拖入图片、按 Ctrl + V 粘贴截图">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/>
+                  <path d="m3 17 5-4 3 2 5-5 5 5"/>
+                </svg>
+                图片识词 <kbd>Ctrl V</kbd>
+              </button>
             </div>
             <div class="stage-footer" aria-hidden="true">
               <span><kbd>Enter</kbd> 收录</span>
@@ -3815,6 +3874,28 @@
     </form>
   </dialog>
 
+  <dialog class="dialog photo-dialog" id="photoDialog" aria-labelledby="photoTitle" aria-describedby="photoStatus">
+    <h2 id="photoTitle">核对英文词条</h2>
+    <p id="photoStatus" role="status"></p>
+    <div class="photo-review" id="photoReview" hidden>
+      <div class="photo-page">
+        <canvas id="photoPage" tabindex="0" role="button" aria-label="放大或缩小词表原图" title="点击放大或缩小"></canvas>
+      </div>
+      <div class="photo-words">
+        <label class="photo-row photo-all">
+          <input type="checkbox" id="photoAll" checked>全选
+          <span id="photoCount"></span>
+        </label>
+        <div id="photoRows"></div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="photoRetry" hidden>换图</button>
+      <button type="button" class="btn btn-ghost" id="photoCancel" autofocus>取消</button>
+      <button type="button" class="btn btn-primary" id="photoAdd" disabled>加入词库</button>
+    </div>
+  </dialog>
+  <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
   <input type="file" id="fileInput" accept=".wordp,.json,application/json" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -6022,7 +6103,7 @@
         showToast('词库已清空 · Ctrl Z 撤销');
       }
 
-      async function lookupWordDefinition(word, { askTypo = false, pending = false } = {}) {
+      async function lookupWordDefinition(word, { askTypo = false, pending = false, batch = null } = {}) {
         if (!word || !editorWords.includes(word)) return;
         const requestToken = (draftLookupTokens.get(word) || 0) + 1;
         draftLookupTokens.set(word, requestToken);
@@ -6047,7 +6128,7 @@
           if (editorWords.includes(word)) renderRack();
         }
         try {
-          const data = await lookupWords([word.text]);
+          const data = await (batch || lookupWords([word.text]));
           if (draftLookupTokens.get(word) !== requestToken) return;
           if (!editorWords.includes(word)) return;
           const result = data[key];
@@ -6068,7 +6149,7 @@
         } finally {
           if (draftLookupTokens.get(word) === requestToken) {
             pendingLookupWords.delete(word);
-            if (editorWords.includes(word) && currentScreen === 'editor') renderRack();
+            if (!batch && editorWords.includes(word) && currentScreen === 'editor') renderRack();
           }
         }
       }
@@ -7818,6 +7899,176 @@
 
       // ---------- events ----------
 
+      // ---------- textbook photo import ----------
+
+      async function addPhotoWords(texts) {
+        pushEditorHistory();
+        const words = texts.map(emptyWord);
+        editorWords.push(...words);
+        editorDirty = true;
+        const pending = words.filter(word => prepareDraftDefinition(word));
+        renderComposer({ animateCount: true });
+        focusWordInput();
+        showToast('已加入 ' + words.length + ' 个词条 · Ctrl Z 撤销');
+        // Reuse the draft lookup checks so late results cannot overwrite edits.
+        for (let i = 0; i < pending.length; i += 20) {
+          const chunk = pending.slice(i, i + 20).filter(word =>
+            editorWords.includes(word) && !draftLookupTokens.has(word));
+          if (!chunk.length) continue;
+          const batch = lookupWords(chunk.map(word => word.text));
+          await Promise.all(chunk.map(word => lookupWordDefinition(word, { pending: true, batch })));
+          if (currentScreen !== 'editor') return;
+          renderRack();
+        }
+      }
+
+      function selectedPhotoWords() {
+        const seen = new Set(editorWords.map(word => normWord(word.text)));
+        const selected = [];
+        let checked = 0;
+        const rows = $$('.photo-row', $('#photoRows'));
+        for (const row of rows) {
+          const enabled = $('input[type=checkbox]', row).checked;
+          const { text } = cleanSingleWord($('input[type=text]', row).value);
+          const key = normWord(text);
+          const warning = !text || !/[a-z]/i.test(text) ? '请修改' : seen.has(key) ? '重复跳过' : '';
+          $('small', row).textContent = warning;
+          row.classList.toggle('is-skipped', !enabled || Boolean(warning));
+          if (!enabled) continue;
+          checked++;
+          if (!warning) {
+            selected.push(text);
+            seen.add(key);
+          }
+        }
+        $('#photoAll').checked = checked === rows.length;
+        $('#photoAll').indeterminate = checked > 0 && checked < rows.length;
+        $('#photoCount').textContent = '· 共 ' + rows.length + ' 项';
+        $('#photoAdd').textContent = '加入 ' + selected.length + ' 个词条';
+        $('#photoAdd').disabled = !selected.length;
+        return selected;
+      }
+
+      async function bindPhotoImport() {
+        if (location.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(location.hostname)) return;
+        try {
+          const health = await fetch('/api/health');
+          if (!(await health.json()).ocr) return;
+        } catch { return; }
+        const dialog = $('#photoDialog');
+        const file = $('#photoFile');
+        const page = $('#photoPage');
+        const stage = $('#composerStage');
+        const rows = $('#photoRows');
+        const status = $('#photoStatus');
+        let request;
+
+        async function recognize(file) {
+          if (!file || currentScreen !== 'editor' || composerConflict || $('#confirmDialog').open) return;
+          if (editorEditIndex >= 0) {
+            showToast('请先完成正在修改的单词', 'error');
+            return;
+          }
+          request = new AbortController();
+          const { signal } = request;
+          if (!dialog.open) dialog.showModal();
+          $('#photoReview').hidden = $('#photoRetry').hidden = true;
+          $('#photoAdd').disabled = true;
+          $('#photoAdd').textContent = '加入词库';
+          rows.replaceChildren();
+          page.classList.remove('zoomed');
+          status.textContent = '正在本机识别图片中的英文单词和短语…';
+          try {
+            if (!/^image\/(png|jpeg|webp|bmp)$/.test(file.type)) throw new Error('请选择 PNG、JPG、WebP 或 BMP 图片。');
+            const bitmap = await createImageBitmap(file);
+            if (signal.aborted) { bitmap.close(); return; }
+            // Keep even high-resolution phone photos within the local PNG limit.
+            const scale = Math.min(1, 4096 / Math.max(bitmap.width, bitmap.height),
+              Math.sqrt(3_900_000 / (bitmap.width * bitmap.height)));
+            page.width = Math.max(1, Math.round(bitmap.width * scale));
+            page.height = Math.max(1, Math.round(bitmap.height * scale));
+            const ctx = page.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, page.width, page.height);
+            ctx.drawImage(bitmap, 0, 0, page.width, page.height);
+            bitmap.close();
+            const png = await new Promise(resolve => page.toBlob(resolve, 'image/png'));
+            if (!png || png.size > 16 * 1024 * 1024) throw new Error('图片过大，请截取词表区域。');
+            const response = await fetch('/api/textbook', { method: 'POST', body: png, signal });
+            const data = await response.json();
+            if (signal.aborted) return;
+            if (!response.ok) throw new Error(data.error || '本地识别失败。');
+            if (!data.words.length) throw new Error('没有识别到英文词条，请截取清晰的单词列再试。');
+            rows.innerHTML = data.words.map((word, i) =>
+              '<div class="photo-row"><input type="checkbox" checked aria-label="选择第 ' + (i + 1) + ' 项">' +
+              '<input type="text" lang="en" maxlength="80" autocomplete="off" aria-label="词条 ' + (i + 1) +
+              '" value="' + escapeHtml(word) + '"><small></small></div>').join('');
+            $('#photoReview').hidden = false;
+            $('.photo-page').scrollTo(0, 0);
+            $('.photo-words').scrollTo(0, 0);
+            status.textContent = '点击原图可放大，点击词条可修改。加入后由词典查询音标和释义。';
+            selectedPhotoWords();
+          } catch (error) {
+            if (signal.aborted) return;
+            status.textContent = error instanceof TypeError ? '无法连接本地识别服务，请检查启动窗口。'
+              : error instanceof DOMException ? '图片无法读取，请重新截图。' : error.message;
+          } finally {
+            if (!signal.aborted) $('#photoRetry').hidden = false;
+          }
+        }
+
+        $('#photoPick').hidden = false;
+        $('#photoPick').onclick = $('#photoRetry').onclick = () => file.click();
+        file.onchange = () => {
+          recognize(file.files[0]);
+          file.value = '';
+        };
+        document.addEventListener('paste', event => {
+          if (currentScreen !== 'editor' || dialog.open || composerConflict || $('#confirmDialog').open) return;
+          const image = Array.from(event.clipboardData.files).find(f => f.type.startsWith('image/'));
+          if (!image) return;
+          event.preventDefault();
+          recognize(image);
+        });
+        const editor = $('#screen-editor');
+        editor.addEventListener('dragover', event => {
+          if (!event.dataTransfer.types.includes('Files')) return;
+          event.preventDefault();
+          stage.classList.add('is-dropping');
+        });
+        editor.addEventListener('dragleave', event => {
+          if (!editor.contains(event.relatedTarget)) stage.classList.remove('is-dropping');
+        });
+        editor.addEventListener('drop', event => {
+          if (!event.dataTransfer.files.length) return;
+          event.preventDefault();
+          stage.classList.remove('is-dropping');
+          if (!dialog.open) recognize(event.dataTransfer.files[0]);
+        });
+        page.onclick = () => page.classList.toggle('zoomed');
+        page.onkeydown = event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); page.click(); }
+        };
+        rows.addEventListener('input', selectedPhotoWords);
+        $('#photoAll').onchange = event => {
+          $$('input[type=checkbox]', rows).forEach(box => { box.checked = event.target.checked; });
+          selectedPhotoWords();
+        };
+        $('#photoCancel').onclick = () => dialog.close();
+        $('#photoAdd').onclick = () => {
+          const texts = selectedPhotoWords();
+          if (!texts.length) return;
+          dialog.close();
+          addPhotoWords(texts);
+        };
+        dialog.onclose = () => {
+          if (dialog.open) return;
+          request.abort();
+          page.width = page.height = 0;
+          rows.replaceChildren();
+        };
+      }
+
       function onWordInputChanged() {
         cancelPreviewLookup();
         clearHelpFlash();
@@ -7919,7 +8170,7 @@
       }
 
       function onEditorKeydown(event) {
-        if (currentScreen !== 'editor' || composerConflict || $('#confirmDialog').open) return;
+        if (currentScreen !== 'editor' || composerConflict || $('#confirmDialog').open || $('#photoDialog').open) return;
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
           event.preventDefault();
           saveEditor();
@@ -7944,6 +8195,7 @@
       }
 
       function bindEvents() {
+        bindPhotoImport();
         $('#brandHome').addEventListener('click', goHome);
         $('#newArchiveBtn').addEventListener('click', () => openEditor('new'));
         $('#importBtn').addEventListener('click', () => $('#fileInput').click());
