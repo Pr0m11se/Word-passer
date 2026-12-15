@@ -20,6 +20,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import webbrowser
+import cloud
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -246,13 +248,6 @@ class Handler(SimpleHTTPRequestHandler):
         # Keep the terminal quiet; errors are sent to the browser.
         return
 
-    def is_private_path(self, path: str) -> bool:
-        return (
-            path.startswith("/.")
-            or path in {"/server.py", "/start.sh"}
-            or path.startswith("/.cache")
-        )
-
     def send_json(self, payload: dict, status: int = 200) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
@@ -280,13 +275,34 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 self.send_json({"error": "lookup failed", "detail": str(exc)[:240]}, 502)
             return
-        if self.is_private_path(parsed.path):
+        if parsed.path not in ("/", "/index.html", "/icon.svg"):
             self.send_error(404)
             return
         super().do_GET()
 
     def do_POST(self):  # noqa: N802 - stdlib signature
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/cloud":
+            host = self.headers.get("Host")
+            port = self.server.server_port
+            if (host not in (f"127.0.0.1:{port}", f"localhost:{port}")
+                    or self.headers.get("Origin") != f"http://{host}"
+                    or self.headers.get_content_type() != "application/json"):
+                self.send_json({"error": "请通过本机启动器打开页面。"}, 403)
+                return
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size <= cloud.LIMIT:
+                    raise ValueError("存档大小无效或超过 16 MB。")
+                request = json.loads(self.rfile.read(size))
+                if not isinstance(request, dict) or request.get("action") not in ("upload", "download"):
+                    raise ValueError("未知同步操作。")
+                result = cloud.sync(request)
+            except (ValueError, OSError) as exc:
+                self.send_json({"error": str(exc)}, 400)
+                return
+            self.send_json(result)
+            return
         if parsed.path != "/api/lookup-batch":
             self.send_error(404)
             return
@@ -347,14 +363,17 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="听写存档 local server")
+    parser.add_argument("--open", action="store_true", help="open the default browser")
     parser.add_argument("--host", default="127.0.0.1", help="bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8787, help="port (default: 8787)")
     args = parser.parse_args()
 
     load_cache()
-    ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.daemon_threads = True
+    if args.open and os.environ.get("WORDPASSER_NO_BROWSER") != "1":
+        webbrowser.open(f"http://127.0.0.1:{args.port}/")
     print(f"听写存档：http://127.0.0.1:{args.port}/", flush=True)
     print(f"释义来源：{SOURCE_NAME}（本地代理缓存）", flush=True)
     try:

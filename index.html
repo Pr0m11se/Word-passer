@@ -3298,8 +3298,10 @@
         </span>
       </button>
       <div class="topbar-actions" id="topbarActions">
-        <button type="button" class="btn btn-ghost" id="importBtn">导入备份</button>
-        <button type="button" class="btn btn-ghost" id="exportBtn">导出备份</button>
+        <button type="button" class="btn btn-ghost" id="importBtn">导入文件</button>
+        <button type="button" class="btn btn-ghost" id="exportBtn">导出 .wordp</button>
+        <button type="button" class="btn btn-ghost" id="cloudUpload">上传云存档</button>
+        <button type="button" class="btn btn-ghost" id="cloudDownload">下载云存档</button>
         <button type="button" class="btn btn-primary" id="newArchiveBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           新建存档
@@ -3423,7 +3425,7 @@
       </section>
 
       <footer class="home-footer">
-        <span>数据保存在当前浏览器 · 建议定期导出备份</span>
+        <span>数据保存在当前浏览器 · 换电脑前请手动上传云存档或导出文件</span>
         <span>发音：有道 / 百度 / 系统语音 · 释义：有道词典</span>
       </footer>
     </section>
@@ -3813,7 +3815,7 @@
     </form>
   </dialog>
 
-  <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  <input type="file" id="fileInput" accept=".wordp,.json,application/json" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -5067,7 +5069,7 @@
               ? '找到 ' + visible.length + ' 个存档 · 清空搜索后可拖动'
               : (coarsePointer ? '共 ' + ordered.length + ' 个存档' : '拖动卡片排序 · 共 ' + ordered.length + ' 个存档');
         }
-        $('#exportBtn').disabled = archives.length === 0;
+        $('#cloudUpload').disabled = !archives.length || cloudBusy;
         renderCheckin();
         renderActivityHeatmap();
         renderReviewSection();
@@ -6788,7 +6790,7 @@
         const source = $('#browseSource');
         if (word.source) {
           source.textContent = '释义：' + word.source + (word.sourceUrl ? ' ↗' : '');
-          if (word.sourceUrl) {
+          if (/^https?:\/\//i.test(word.sourceUrl)) {
             source.href = word.sourceUrl;
             source.target = '_blank';
           } else {
@@ -7632,11 +7634,13 @@
 
       // ---------- import / export ----------
 
-      function exportBackup() {
-        if (!archives.length) return;
-        const payload = {
+      const CLOUD_KEY = 'dictation-archive.cloud-revision';
+      let cloudBusy = false;
+
+      function snapshot() {
+        return {
           app: 'dictation-archive',
-          version: 2,
+          version: 3,
           exportedAt: nowISO(),
           archives,
           settings,
@@ -7644,11 +7648,14 @@
           checkin,
           activity
         };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      }
+
+      function exportBackup() {
+        const blob = new Blob([JSON.stringify(snapshot())], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = '听写存档备份-' + todayStamp() + '.json';
+        link.download = '听写存档-' + todayStamp() + '.wordp';
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -7656,11 +7663,115 @@
         showToast('备份已导出');
       }
 
+      function validateSnapshot(data) {
+        const record = value => value && typeof value === 'object' && !Array.isArray(value);
+        const date = key => /^\d{4}-\d{2}-\d{2}$/.test(key) && localDateKey(parseDateKey(key)) === key;
+        const strings = list => Array.isArray(list) && list.every(s => typeof s === 'string');
+        const settingsCopy = normalizeSettings(data?.settings);
+        if (data?.app !== 'dictation-archive' || data.version !== 3 || !validDate(data.exportedAt)
+            || !Array.isArray(data.archives) || !strings(data.homeOrder)
+            || !record(data.settings) || Object.keys(settingsCopy).some(k => settingsCopy[k] !== data.settings[k])
+            || !strings(data.checkin?.dates) || !data.checkin.dates.every(date)
+            || !Number.isSafeInteger(data.checkin.draw) || data.checkin.draw < 0
+            || !record(data.activity) || Object.entries(data.activity).some(([k,v]) => !date(k) || !strings(v))) {
+          throw new Error('存档不完整或版本不兼容，未覆盖数据。');
+        }
+        const ids = new Set();
+        for (const raw of data.archives) {
+          const item = normalizeArchive(raw);
+          if (!item || !raw.id || item.id !== raw.id || ids.has(item.id)
+              || !raw.name || !validDate(raw.createdAt) || !validDate(raw.updatedAt)
+              || item.words.length !== raw.words.length
+              || item.words.some((word, i) => {
+                const original = raw.words[i];
+                return word.text !== original.text || word.correct !== original.correct
+                  || word.wrong !== original.wrong || word.defs.length !== original.defs?.length;
+              })) throw new Error('词库数据损坏，未覆盖数据。');
+          ids.add(item.id);
+        }
+      }
+
+      function restoreSnapshot(data, source, revision = '') {
+        validateSnapshot(data);
+        if (!storageOK) throw new Error('浏览器存储不可用，无法恢复。');
+        const count = data.archives.reduce((sum, a) => sum + a.words.length, 0);
+        const stamp = new Date(data.exportedAt).toLocaleString();
+        if (!confirm(source + ' · ' + stamp + '\n' + data.archives.length + ' 个存档，' + count +
+            ' 个词条。\n将覆盖本机 ' + archives.length + ' 个存档、设置、排序、签到和活动记录。确定继续？')) return;
+        const values = [
+          [ARCHIVES_KEY, data.archives], [SETTINGS_KEY, data.settings],
+          [HOME_ORDER_KEY, data.homeOrder], [CHECKIN_KEY, data.checkin], [ACTIVITY_KEY, data.activity]
+        ].map(([key, value]) => [key, JSON.stringify(value)]);
+        values.push([CLOUD_KEY, revision]);
+        const old = values.map(([key]) => [key, localStorage.getItem(key)]);
+        try {
+          for (const [key, value] of values) localStorage.setItem(key, value);
+        } catch (error) {
+          for (const [key] of old) localStorage.removeItem(key);
+          for (const [key, value] of old) if (value !== null) localStorage.setItem(key, value);
+          throw new Error('写入失败，已恢复原数据。请检查浏览器存储空间。');
+        }
+        location.reload();
+      }
+
+      async function syncCloud(action) {
+        if (cloudBusy) return;
+        const upload = action === 'upload';
+        const button = $(upload ? '#cloudUpload' : '#cloudDownload');
+        const label = button.textContent;
+        cloudBusy = true;
+        $('#cloudDownload').disabled = $('#cloudUpload').disabled = $('#importBtn').disabled = true;
+        button.textContent = upload ? '上传中…' : '下载中…';
+        try {
+          const request = { action };
+          if (upload) {
+            if (!archives.length) throw new Error('请先建立词库。');
+            request.data = JSON.parse(JSON.stringify(snapshot()));
+            validateSnapshot(request.data);
+            request.revision = storageOK ? localStorage.getItem(CLOUD_KEY) || '' : '';
+          }
+          for (;;) {
+            const response = await fetch('/api/cloud', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(request)
+            });
+            if (!response.headers.get('content-type')?.includes('application/json')) {
+              throw new Error('请用最新的本地启动脚本打开页面。');
+            }
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || '同步失败');
+            if (result.conflict) {
+              if (!confirm('云端版本与本机不同，可能有另一台电脑的新进度。\n确定用本机数据覆盖云端？取消后可先下载云存档。')) return;
+              request.revision = result.revision;
+              continue;
+            }
+            if (!upload) return restoreSnapshot(result.data, '云存档', result.revision);
+            try { localStorage.setItem(CLOUD_KEY, result.revision); } catch { /* optional marker */ }
+            showToast('云存档已上传');
+            return;
+          }
+        } catch (error) {
+          alert(error instanceof TypeError ? '无法连接本地服务，请通过启动脚本打开。' : error.message);
+        } finally {
+          cloudBusy = false;
+          button.textContent = label;
+          $('#cloudDownload').disabled = $('#importBtn').disabled = false;
+          $('#cloudUpload').disabled = !archives.length;
+        }
+      }
+
       async function importBackup(file) {
         if (!file) return;
         try {
           const text = await file.text();
           const data = JSON.parse(text);
+          if (data?.app === 'dictation-archive' && data.version === 2 && !archives.length
+              && /\.json$/i.test(file.name)) {
+            return restoreSnapshot({ ...data, version: 3 }, '旧版完整备份');
+          }
+          if (/\.wordp$/i.test(file.name) || data?.version === 3) {
+            return restoreSnapshot(data, '本地文件');
+          }
           const list = Array.isArray(data)
             ? data
             : (data && Array.isArray(data.archives) ? data.archives : null);
@@ -7700,7 +7811,8 @@
           showToast(saved ? '已导入 ' + imported.length + ' 个存档' : '已导入 ' + imported.length + ' 个存档，但浏览器存储失败', saved ? '' : 'error');
         } catch (error) {
           console.warn('导入失败', error);
-          showToast('备份文件格式不正确', 'error');
+          showToast(error instanceof SyntaxError || ['invalid', 'empty'].includes(error.message)
+            ? '备份文件格式不正确' : error.message, 'error');
         }
       }
 
@@ -7836,6 +7948,8 @@
         $('#newArchiveBtn').addEventListener('click', () => openEditor('new'));
         $('#importBtn').addEventListener('click', () => $('#fileInput').click());
         $('#exportBtn').addEventListener('click', exportBackup);
+        $('#cloudUpload').addEventListener('click', () => syncCloud('upload'));
+        $('#cloudDownload').addEventListener('click', () => syncCloud('download'));
         $('#fileInput').addEventListener('change', (event) => {
           const file = event.target.files && event.target.files[0];
           event.target.value = '';
